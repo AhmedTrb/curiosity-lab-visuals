@@ -1,0 +1,30 @@
+<scan-flatten class="block font-ui">
+  <canvas
+    class="block h-[clamp(25rem,118vw,31rem)] w-full sm:h-[clamp(25rem,62vw,37rem)]"
+    role="img"
+    aria-label="The page leaves the photo and lands beside a ruler with even marks. A grid of squares is drawn on it."
+  ></canvas>
+  <div class="mt-5 grid gap-x-8 gap-y-3 md:grid-cols-2">
+    <div>
+      <div class="flex flex-wrap gap-2 max-sm:gap-1.5" role="group" aria-label="How to get the page out">
+        <button class="control max-sm:px-3" type="button" data-way="crop">Crop</button>
+        <button class="control max-sm:px-3" type="button" data-way="stretch">Stretch</button>
+        <button class="control max-sm:px-3" type="button" data-way="undo">Undo the tilt</button>
+      </div>
+      <div class="mt-3 flex items-center gap-4">
+        <label class="grow text-base text-ink-soft">
+          <span class="flex justify-between"><span>Photo</span><span>Result</span></span>
+          <input class="slider" type="range" min="0" max="100" step="1" value="0" />
+        </label>
+        <button class="control w-32 shrink-0 max-sm:w-28 max-sm:px-2" type="button" data-text="play">Lift it out</button>
+      </div>
+    </div>
+    <p class="min-h-32 text-lg leading-snug sm:min-h-24" data-text="words" aria-live="polite"></p>
+  </div>
+</scan-flatten>
+
+<script>
+  import { ScanFlatten } from './flatten';
+
+  customElements.define('scan-flatten', ScanFlatten);
+</script>

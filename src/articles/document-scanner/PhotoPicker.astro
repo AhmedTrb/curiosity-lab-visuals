@@ -1,0 +1,39 @@
+---
+/**
+ * Lets the reader scan their own photo. A file can also be dropped on the closest parent with
+ * `data-photo-drop`. `fixHref` is where the corners can be dragged, for photos where the page is unclear.
+ */
+interface Props {
+  fixHref?: string;
+}
+
+const { fixHref } = Astro.props;
+---
+
+<scan-photo-picker class="block font-ui">
+  <input class="hidden" type="file" accept="image/*" tabindex="-1" aria-hidden="true" />
+  <div class="grid grid-cols-2 gap-2 sm:flex sm:gap-3">
+    <button class="control max-sm:px-1" type="button" data-part="choose">Use your photo</button>
+    <button class="control invisible max-sm:px-1" type="button" data-part="example">Back to example</button>
+  </div>
+  <p class="mt-2 text-base text-ink-soft">
+    Your photo stays on your device.
+    <span class="hidden md:pointer-fine:inline">You can also drop one on the picture.</span>
+  </p>
+  <p class="min-h-18 text-base text-ink sm:min-h-12 md:[scan-your-turn_&]:min-h-18" aria-live="off" data-part="message">
+    <span data-text="message"></span>
+    {
+      fixHref && (
+        <a class="-my-2.5 inline-block py-2.5 text-touch underline underline-offset-4" href={fixHref} data-part="fix" hidden>
+          Drag its corners yourself
+        </a>
+      )
+    }
+  </p>
+</scan-photo-picker>
+
+<script>
+  import { PhotoPicker } from './photo-picker';
+
+  customElements.define('scan-photo-picker', PhotoPicker);
+</script>

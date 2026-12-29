@@ -1,0 +1,13 @@
+---
+/** The scene beside this question on the home page. */
+---
+
+<scan-preview class="block">
+  <canvas class="block aspect-4/3 w-full rounded-sm" aria-hidden="true"></canvas>
+</scan-preview>
+
+<script>
+  import { ScanPreview } from './preview';
+
+  customElements.define('scan-preview', ScanPreview);
+</script>

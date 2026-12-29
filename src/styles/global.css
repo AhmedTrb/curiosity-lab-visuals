@@ -1,0 +1,85 @@
+/* Tailwind setup only: theme values live here, and styling lives in utility classes. */
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+/* A chart display at night: cold dark, warm light. `static` keeps every colour, because the canvas drawings read them too. */
+@theme static {
+  --color-*: initial;
+  --color-paper: #070a10;
+  --color-ink: #f3ecdd;
+  --color-ink-soft: #a9a79f;
+  --color-sea: #0f1c29;
+  --color-sea-deep: #3a566c;
+  --color-land: #243f4b;
+  /* Lamp amber. Reserved for things the reader can move, change or follow. */
+  --color-touch: #ffc24d;
+  --color-touch-pale: #33270f;
+  /* Light made of echoes, on the landing page. */
+  --color-echo: #ffe2a8;
+  /* One colour per method, the same in every visual. */
+  --color-flat: #ff8650;
+  --color-sphere: #62c8ff;
+  --color-ellipsoid: #6fe3b4;
+  /* The two parts of the haversine formula. */
+  --color-north-south: #b9a8ff;
+  --color-east-west: #a8d977;
+
+  --font-body: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif;
+  --font-display: 'Familjen Grotesk Variable', 'Avenir Next', 'Segoe UI', sans-serif;
+  --font-ui: 'Avenir Next', Avenir, 'Segoe UI Variable Text', 'Segoe UI', Roboto, sans-serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    background: var(--color-paper);
+  }
+}
+
+/* Buttons and sliders shared by the visuals. */
+@utility control {
+  @apply min-h-11 cursor-pointer rounded-sm border-2 border-touch px-4 text-base text-ink hover:bg-touch-pale focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink aria-pressed:bg-touch aria-pressed:font-semibold aria-pressed:text-paper disabled:cursor-default disabled:opacity-40;
+}
+@utility slider {
+  @apply h-11 w-full cursor-pointer accent-touch focus-visible:outline-3 focus-visible:outline-ink;
+}
+
+/*
+ * Leaflet only comes in light colours, so its map images and buttons are turned dark here.
+ * `!important` because Leaflet's own stylesheet isn't in a layer, and so beats everything that is.
+ */
+@utility night-map {
+  & .leaflet-tile-pane {
+    filter: grayscale(1) invert(1) sepia(1) hue-rotate(160deg) saturate(1.5) contrast(0.8) brightness(0.9);
+  }
+  & .leaflet-control-attribution {
+    background: color-mix(in srgb, var(--color-paper) 85%, transparent) !important;
+    color: var(--color-ink-soft) !important;
+  }
+  & .leaflet-control-attribution a {
+    color: var(--color-ink) !important;
+  }
+  & .leaflet-bar a {
+    border-color: var(--color-sea-deep) !important;
+    background: var(--color-paper) !important;
+    color: var(--color-ink) !important;
+  }
+}
+
+/* Article colours for the typography plugin's `prose` class. */
+@utility prose-lab {
+  --tw-prose-body: var(--color-ink);
+  --tw-prose-headings: var(--color-ink);
+  --tw-prose-links: var(--color-touch);
+  --tw-prose-bold: var(--color-ink);
+  --tw-prose-bullets: var(--color-sea-deep);
+  --tw-prose-counters: var(--color-ink-soft);
+  --tw-prose-quotes: var(--color-ink);
+  --tw-prose-quote-borders: var(--color-sea-deep);
+  --tw-prose-hr: var(--color-sea-deep);
+  --tw-prose-code: var(--color-ink);
+  --tw-prose-pre-code: var(--color-ink);
+  --tw-prose-pre-bg: var(--color-sea);
+  --tw-prose-th-borders: var(--color-sea-deep);
+  --tw-prose-td-borders: var(--color-sea-deep);
+}

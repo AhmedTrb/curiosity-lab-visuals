@@ -1,0 +1,24 @@
+---
+/** A line described by its angle and its distance from the middle. Drawn for one fixed example. */
+const label = 'font-ui text-[15px]';
+---
+
+<svg
+  class="not-prose mx-auto my-8 block w-full max-w-sm"
+  viewBox="0 0 320 220"
+  role="img"
+  aria-label="A photo with a slanted line. A dashed walk goes from the middle of the photo to the line and meets it at a right angle. Its length is rho, and its angle, measured from a level line, is theta."
+>
+  <rect class="fill-sea" x="10" y="10" width="300" height="200"></rect>
+  {/* The middle is (120, 80) and the walk is 100 long at 40 degrees, so it ends at (196.6, 144.3). */}
+  <path class="stroke-sea-deep" d="M120 80H250"></path>
+  <path class="fill-none stroke-north-south stroke-3" d="M141.7 210L300.9 20.2"></path>
+  <path class="fill-none stroke-ink stroke-2" stroke-dasharray="3 5" d="M120 80L196.6 144.3"></path>
+  <path class="fill-none stroke-ink-soft stroke-2" d="M160 80A40 40 0 0 1 150.6 105.7"></path>
+  <path class="fill-none stroke-ink-soft" d="M188.9 137.9L195.4 130.2L203 136.7"></path>
+  <circle class="fill-ink" cx="120" cy="80" r="4"></circle>
+  <text class:list={[label, 'fill-ink-soft']} x="112" y="70" text-anchor="end">middle</text>
+  <text class="fill-ink font-body text-xl italic" x="168" y="101">θ</text>
+  <text class="fill-ink font-body text-xl italic" x="144" y="130" text-anchor="end">ρ</text>
+  <text class:list={[label, 'fill-north-south']} x="246" y="104">the line</text>
+</svg>

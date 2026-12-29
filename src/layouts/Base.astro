@@ -1,0 +1,39 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Keeps the page out of search engines. */
+  isHidden?: boolean;
+  /** Uses the width of the window for the header and main column. */
+  isWide?: boolean;
+}
+
+const { title, description, isHidden = false, isWide = false } = Astro.props;
+const column = ['mx-auto px-5 sm:px-12', isWide ? 'max-w-[90rem]' : 'max-w-5xl'];
+const favicon =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23ffc24d'/%3E%3C/svg%3E";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {isHidden && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#070a10" />
+    <link rel="icon" href={favicon} />
+  </head>
+  <body class="bg-paper font-body text-lg leading-relaxed text-ink lining-nums">
+    <header class:list={[column, 'py-5']}>
+      <a class="inline-block py-2 font-ui font-semibold" href="/">Curiosity Lab</a>
+    </header>
+    {/* Runs the full width of the window, above the page's main column. */}
+    <slot name="hero" />
+    <main class:list={[column, 'pt-6 pb-24 sm:pt-12']}><slot /></main>
+    <slot name="footer" />
+  </body>
+</html>

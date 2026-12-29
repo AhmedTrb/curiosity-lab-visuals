@@ -1,0 +1,43 @@
+---
+import 'katex/dist/katex.min.css';
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getArticles } from '../../lib/articles';
+
+export const getStaticPaths = (async () => {
+  const articles = await getArticles();
+  return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { article } = Astro.props;
+const { question, summary, date } = article.data;
+const { Content } = await render(article);
+---
+
+<Base title={`${question} | Curiosity Lab`} description={summary}>
+  <article>
+    <h1 class="max-w-2xl font-ui text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
+      {question}
+    </h1>
+    <p class="mt-4 mb-8 font-ui text-base text-ink-soft">
+      <time datetime={date.toISOString().slice(0, 10)}>
+        {date.toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })}
+      </time>
+    </p>
+    {/* Text keeps a readable width, and wide figures may break out of it. */}
+    <div
+      class:list={[
+        'prose prose-lg prose-lab max-w-none *:not-data-wide:max-w-2xl',
+        'prose-headings:font-ui prose-headings:font-semibold prose-headings:tracking-tight',
+        'prose-table:font-ui prose-table:text-sm sm:prose-table:text-base',
+        // Long formulas scroll by themselves instead of widening the page.
+        '[&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_.katex-display]:py-1.5 max-sm:[&_.katex-display]:text-[0.8em]',
+      ]}
+    >
+      <Content />
+    </div>
+  </article>
+</Base>

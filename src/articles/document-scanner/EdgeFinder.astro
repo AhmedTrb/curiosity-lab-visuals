@@ -1,0 +1,59 @@
+<scan-edge-finder class="@container block font-ui">
+  <div
+    class="grid gap-x-12 gap-y-4 @2xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] @2xl:grid-rows-[minmax(0,2fr)_auto_minmax(0,1fr)] @2xl:gap-y-8"
+  >
+    <p class="text-xl leading-snug font-semibold text-balance @2xl:col-start-2 @2xl:self-end @2xl:text-2xl" data-text="goal">
+      Lose the text, but keep the border.
+    </p>
+    <canvas
+      class="block h-[min(118cqw,24rem)] w-full @2xl:col-start-1 @2xl:row-span-3 @2xl:row-start-1 @2xl:h-[clamp(26rem,74svh,39rem)]"
+      role="img"
+      aria-label="The photo, dimmed, with every edge drawn as a blue line. The edges on the page's border are green."
+    ></canvas>
+    <div class="@2xl:col-start-2 @2xl:row-start-2">
+      <div class="relative px-2" data-part="chart">
+        <div class="flex items-baseline justify-between gap-3">
+          <span data-text="text-name">Edges in the text</span>
+          <strong class="font-semibold text-sphere tabular-nums" data-text="text">0</strong>
+        </div>
+        <svg class="mt-1 block h-9 w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="fill-sphere/35" data-part="text-area"></path>
+        </svg>
+        <div data-part="border-lane">
+          <div class="mt-3 flex items-baseline justify-between gap-3">
+            <span class="z-10 bg-paper pr-2">Page border found</span>
+            <strong class="z-10 bg-paper pl-2 font-semibold text-ellipsoid tabular-nums" data-text="border">0%</strong>
+          </div>
+          <svg class="mt-1 block h-9 w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path class="fill-ellipsoid/35" data-part="border-area"></path>
+          </svg>
+        </div>
+        <div class="pointer-events-none absolute inset-x-2 inset-y-0" aria-hidden="true">
+          <div class="absolute top-7 bottom-0 w-0.5 -translate-x-1/2 bg-touch" data-part="now"></div>
+        </div>
+      </div>
+      <input
+        class="slider"
+        type="range"
+        min="10"
+        max="200"
+        step="1"
+        value="60"
+        aria-label="How big a jump in brightness counts as an edge"
+      />
+      <div class="flex justify-between text-base text-ink-soft" aria-hidden="true">
+        <span>Any faint change</span>
+        <span>Only sharp jumps</span>
+      </div>
+      <p class="mt-4 min-h-[4.5em] text-lg leading-normal" data-text="note" aria-live="polite">
+        Looking for edges.
+      </p>
+    </div>
+  </div>
+</scan-edge-finder>
+
+<script>
+  import { EdgeFinder } from './edge-finder';
+
+  customElements.define('scan-edge-finder', EdgeFinder);
+</script>

@@ -1,0 +1,56 @@
+<scan-clean-up class="block font-ui">
+  <canvas
+    class="block h-[clamp(25rem,118vw,31rem)] w-full sm:h-[clamp(21rem,54vw,31rem)]"
+    role="img"
+    aria-label="The flat page. With one cut-off it turns black and white. With the light removed it becomes evenly white with all its ink."
+  ></canvas>
+  <div class="mt-5 grid gap-x-8 gap-y-4 md:grid-cols-2 md:grid-rows-[auto_1fr]">
+    <div class="flex flex-wrap gap-2" role="group" aria-label="How to clean the page">
+      <button class="control max-sm:px-3" type="button" data-way="cutoff">One cut-off</button>
+      <button class="control max-sm:px-3" type="button" data-way="light">Remove the light</button>
+    </div>
+    {/* Both panels take the same place, so that switching moves nothing. */}
+    <div class="grid *:col-start-1 *:row-start-1 md:row-span-2">
+      <div data-panel="cutoff">
+        <label class="block text-base text-ink-soft">
+          Darker than <span class="inline-block w-8 text-center font-semibold text-ink tabular-nums" data-text="cutoff"></span> turns black, the
+          rest white
+          <input class="slider" data-slider="cutoff" type="range" min="0" max="255" step="1" value="40" />
+        </label>
+        {/* The bars line up with the middle of the slider's knob, which stops 8 pixels before each end. */}
+        <div class="mx-2 text-sm leading-6">
+          <div class="h-2 bg-ink-soft" data-bar="ink" style="width: 0"></div>
+          <p class="text-ink-soft">Ink goes missing</p>
+          <div class="mt-1 ml-auto h-2 bg-flat" data-bar="paper" style="width: 0"></div>
+          <p class="text-right text-flat">Paper turns black</p>
+        </div>
+      </div>
+      <div class="invisible" data-panel="light">
+        <div class="flex items-center justify-between gap-2 text-2xl" role="group" aria-label="Photo divided by light is page">
+          <button class="control grow max-sm:px-2" type="button" data-step="0">Photo</button>
+          <span aria-hidden="true">÷</span>
+          <button class="control grow max-sm:px-2" type="button" data-step="1">Light</button>
+          <span aria-hidden="true">=</span>
+          <button class="control grow max-sm:px-2" type="button" data-step="2">Page</button>
+        </div>
+        <input
+          class="slider mt-3"
+          data-slider="step"
+          type="range"
+          min="0"
+          max="200"
+          step="1"
+          value="0"
+          aria-label="From the photo, to the light, to the clean page"
+        />
+      </div>
+    </div>
+    <p class="min-h-32 text-lg leading-snug sm:min-h-24" data-text="words" aria-live="polite"></p>
+  </div>
+</scan-clean-up>
+
+<script>
+  import { ScanCleanUp } from './clean-up';
+
+  customElements.define('scan-clean-up', ScanCleanUp);
+</script>

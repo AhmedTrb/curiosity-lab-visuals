@@ -1,0 +1,43 @@
+---
+import PhotoPicker from './PhotoPicker.astro';
+
+/** `fixHref` points to the step where the reader can drag the page's corners, such as "#the-page". */
+interface Props {
+  fixHref?: string;
+}
+
+const { fixHref } = Astro.props;
+---
+
+<scan-hook class="group block font-ui" data-photo-drop>
+  {/* Above the picture, so it is on the first screen. */}
+  <button
+    class="control mx-auto mb-5 block w-full sm:w-48 bg-touch font-semibold text-paper hover:bg-ink disabled:hover:bg-touch"
+    type="button"
+    data-part="scan"
+    disabled
+  >
+    Scan it
+  </button>
+  <div class="relative outline-3 outline-offset-4 outline-transparent outline-dashed group-data-dropping:outline-touch">
+    <canvas class="block aspect-3/4 w-full sm:aspect-auto sm:h-[clamp(24rem,66svh,40rem)]" role="img" aria-label="A photo"
+    ></canvas>
+    <canvas class="pointer-events-none invisible absolute top-0 left-0 origin-top-left" aria-hidden="true" data-part="page"></canvas>
+    <p
+      class="pointer-events-none absolute inset-0 grid place-items-center text-xl font-semibold"
+      data-text="working"
+      aria-live="polite"
+    >
+      Getting a photo ready
+    </p>
+  </div>
+  <div class="mt-5 sm:flex sm:justify-center">
+    <PhotoPicker fixHref={fixHref} />
+  </div>
+</scan-hook>
+
+<script>
+  import { ScanHook } from './scan-hook';
+
+  customElements.define('scan-hook', ScanHook);
+</script>

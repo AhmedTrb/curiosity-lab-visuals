@@ -1,0 +1,22 @@
+---
+/** A closed fold-out for readers who want the maths behind a step. */
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<details class="group/maths my-10 border-y border-sea-deep">
+  <summary
+    class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-ui text-lg font-semibold text-touch focus-visible:outline-3 focus-visible:outline-ink [&::-webkit-details-marker]:hidden"
+  >
+    <span>{title}</span>
+    <svg class="size-4 shrink-0 stroke-current stroke-2 group-open/maths:rotate-45" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M8 1v14M1 8h14"></path>
+    </svg>
+  </summary>
+  <div class="pt-3 pb-6 *:first:mt-0">
+    <slot />
+  </div>
+</details>

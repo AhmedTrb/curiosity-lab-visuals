@@ -1,0 +1,74 @@
+---
+import { CENTRE, centralAngleGeometry, RADIUS, VIEW } from './central-angle-geometry';
+import { describeAngle } from './describe-angle';
+import { INITIAL_PAIR } from './points-store';
+
+const { thetaRad, angle, distance, summary } = describeAngle(INITIAL_PAIR);
+const g = centralAngleGeometry(thetaRad);
+---
+
+<central-angle class="block">
+  <svg
+    class="block w-full max-w-md fill-ink font-ui text-[15px] [&_text]:[dominant-baseline:central] [&_text]:[text-anchor:middle]"
+    viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}
+    role="img"
+    aria-label={summary}
+  >
+    <circle class="fill-sea stroke-sea-deep stroke-[1.5]" cx={CENTRE.x} cy={CENTRE.y} r={RADIUS}></circle>
+    <path class="fill-sea-deep" data-part="angleMark" d={g.angleMark}></path>
+    <line class="stroke-ink stroke-[1.5]" data-part="lineA" x1={CENTRE.x} y1={CENTRE.y} x2={g.a.x} y2={g.a.y}></line>
+    <line class="stroke-ink stroke-[1.5]" data-part="lineB" x1={CENTRE.x} y1={CENTRE.y} x2={g.b.x} y2={g.b.y}></line>
+    <path class="fill-none stroke-sphere stroke-5" data-part="surfaceArc" d={g.surfaceArc}></path>
+    <circle class="fill-touch" data-part="pointA" cx={g.a.x} cy={g.a.y} r="5"></circle>
+    <circle class="fill-touch" data-part="pointB" cx={g.b.x} cy={g.b.y} r="5"></circle>
+    <text class="font-semibold" data-part="labelA" x={g.labelA.x} y={g.labelA.y}>A</text>
+    <text class="font-semibold" data-part="labelB" x={g.labelB.x} y={g.labelB.y}>B</text>
+    <text class="italic" data-part="radiusLabel" x={g.radiusLabel.x} y={g.radiusLabel.y}>R</text>
+    <text data-part="distance" x={CENTRE.x} y="18">{distance}</text>
+    <text data-part="angle" x={CENTRE.x} y={CENTRE.y + 26}>{angle}</text>
+  </svg>
+</central-angle>
+
+<script>
+  import { centralAngleGeometry } from './central-angle-geometry';
+  import { describeAngle } from './describe-angle';
+  import { subscribe, type Pair } from './points-store';
+
+  class CentralAngle extends HTMLElement {
+    #unsubscribe?: () => void;
+
+    connectedCallback() {
+      this.#unsubscribe = subscribe((pair) => this.#draw(pair));
+    }
+
+    disconnectedCallback() {
+      this.#unsubscribe?.();
+    }
+
+    #set(part: string, attributes: Record<string, string | number>) {
+      const element = this.querySelector(`[data-part="${part}"]`);
+      if (!element) throw new Error(`central-angle: missing part "${part}"`);
+      Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, String(value)));
+      return element;
+    }
+
+    #draw(pair: Pair) {
+      const { thetaRad, angle, distance, summary } = describeAngle(pair);
+      const g = centralAngleGeometry(thetaRad);
+      this.#set('angleMark', { d: g.angleMark });
+      this.#set('surfaceArc', { d: g.surfaceArc });
+      this.#set('lineA', { x2: g.a.x, y2: g.a.y });
+      this.#set('lineB', { x2: g.b.x, y2: g.b.y });
+      this.#set('pointA', { cx: g.a.x, cy: g.a.y });
+      this.#set('pointB', { cx: g.b.x, cy: g.b.y });
+      this.#set('labelA', { ...g.labelA });
+      this.#set('labelB', { ...g.labelB });
+      this.#set('radiusLabel', { ...g.radiusLabel });
+      this.#set('distance', {}).textContent = distance;
+      this.#set('angle', {}).textContent = angle;
+      this.querySelector('svg')?.setAttribute('aria-label', summary);
+    }
+  }
+
+  customElements.define('central-angle', CentralAngle);
+</script>

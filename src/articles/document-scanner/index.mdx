@@ -1,0 +1,230 @@
+---
+question: How does your phone find a page in a photo?
+summary: Scan a crooked receipt, or your own photo, and watch every step from snapshot to flat, clean PDF.
+date: 2026-12-28
+topics: [Computing]
+---
+
+import Figure from '../../components/Figure.astro';
+import Maths from '../../components/Maths.astro';
+import CleanUp from './CleanUp.astro';
+import CornerCrossing from './CornerCrossing.astro';
+import EdgeFinder from './EdgeFinder.astro';
+import EightEquations from './EightEquations.astro';
+import Flatten from './Flatten.astro';
+import LineVotes from './LineVotes.astro';
+import LongestRun from './LongestRun.astro';
+import PagePicker from './PagePicker.astro';
+import ScanHook from './ScanHook.astro';
+import SobelSum from './SobelSum.astro';
+import TwoNumbers from './TwoNumbers.astro';
+import YourTurn from './YourTurn.astro';
+
+You snap a crooked receipt, and your phone hands back a flat, white page. Nobody told it where the paper was. Press **Scan it** and watch.
+
+<Figure wide caption="The receipt photo is generated, but the scan is real: it runs in your browser.">
+  <ScanHook fixHref="#pick-the-page" />
+</Figure>
+
+Every step below works on that same photo, so swap in your own if you like.
+
+## Look for edges
+
+The best clue is where brightness suddenly jumps, like pale paper against dark wood. But how big a jump should count? See if you can find a good setting.
+
+<Figure wide caption="Blue is every edge at this setting. The border is marked in green for you. The scanner doesn't know yet which edges those are.">
+  <EdgeFinder />
+</Figure>
+
+On the receipt, no setting works, because parts of the border are fainter than the print. This step is called **edge detection**, and [Dropbox hit the same problem](https://dropbox.tech/machine-learning/fast-and-accurate-document-detection-for-scanning) when it built its scanner: text stood out strongly, and the page's own border only weakly.
+
+<Maths title="The maths: how big is a jump?">
+
+To a computer, each pixel is a number, from 0 for black to 255 for white. Take one pixel and its eight neighbours. Add up the three on the right, counting the middle one twice, and take away the three on the left. Then do the same for below and above. This is the **Sobel operator**, and it's usually written as two grids:
+
+$$
+G_x = \begin{bmatrix} -1 & 0 & 1 \\ -2 & 0 & 2 \\ -1 & 0 & 1 \end{bmatrix}
+$$
+
+$$
+G_y = \begin{bmatrix} -1 & -2 & -1 \\ 0 & 0 & 0 \\ 1 & 2 & 1 \end{bmatrix}
+$$
+
+Read a grid like this: multiply each of the nine pixels by the number in its place, then add everything up. $G_x$ notices upright edges, and $G_y$ level ones. Together they give the strength of an edge, like the long side of a right-angled triangle, and the angle $\theta$ (say "theta") in which it gets brighter:
+
+$$
+\text{strength} = \sqrt{G_x^2 + G_y^2}
+$$
+
+$$
+\tan\theta = \frac{G_y}{G_x}
+$$
+
+One more step: the photo was blurred a little first, so that specks don't count. Blurring softens the real edges too, and the grids count each jump several times. Multiplying the strength by 0.443 makes up for both, and gives the size of the jump.
+
+<SobelSum />
+
+Then the edges are tidied. Across each edge, only the strongest pixel stays, which makes the lines thin. And a pixel that is only half as strong as the cut-off still counts, as long as it's joined to a strong one. The whole recipe is called [Canny's method](https://docs.opencv.org/4.x/da/d5c/tutorial_canny_detector.html).
+
+</Maths>
+
+## Let the edges vote
+
+A page has something letters don't: long, straight sides. So let every edge dot vote for all the lines that could pass through it. Try a few dots along one side of the page first.
+
+<Figure wide caption="Each dot votes for one line per degree, and only every sixth is drawn. These are the real votes for this photo. The scanner's own count is stricter, as the maths below shows.">
+  <LineVotes />
+</Figure>
+
+That's the **Hough transform**. A border with gaps still wins votes, because the dots that are left agree. But so does anything else that's straight: around the receipt, the most popular line is a gap between two planks.
+
+<Maths title="The maths: how does a border beat the letters?">
+
+Two numbers are enough to describe any line. Walk from the middle of the photo to the line, by the shortest way. How far you walk is $\rho$ (say "rho"), and the angle you walk at is $\theta$. It's the dashed line in the visual above.
+
+<TwoNumbers />
+
+A dot at $(x, y)$, counted from the middle, is on that line when
+
+$$
+\rho = x \cos\theta + y \sin\theta
+$$
+
+Put in one dot, try 180 angles, and you get its 180 votes: the curve on the board. Dots on the same line share one $\theta$ and one $\rho$, so their votes pile up there.
+
+A line through the text collects votes too, a few from every letter. So the scanner checks two more things. Does the brightness at each dot change straight across the line? That's the $\theta$ from the edge step. And do the dots follow each other without gaps? It walks along the line and keeps a score $s$, which never drops below zero:
+
+$$
+s \to \begin{cases}
+s + 1 & \text{at an edge} \\
+s - 1 & \text{at a gap}
+\end{cases}
+$$
+
+<LongestRun />
+
+On the receipt, the votes are close: 121 for the top border, 88 for the text. The best scores aren't: 170 against 25. A score can be higher than the votes, because the walk also accepts edges up to two pixels to the side.
+
+This beats the letters, but not the planks, which are long and straight too. That takes the next step.
+
+</Maths>
+
+## Pick the page
+
+So the scanner tries the four-sided shapes those lines make where they cross. For each one it asks: how much of this outline has a real edge under it? Step through three of them.
+
+<Figure wide caption="The scanner's real shapes and scores for this photo. The outline is solid where there is edge underneath and dashed where there isn't. The percentage matters most, but size and the weakest side count too.">
+  <PagePicker />
+</Figure>
+
+That's why one strong line isn't enough. The plank gap would need three more good sides to go with it, and it doesn't have them.
+
+<Maths title="The maths: where exactly is a corner?">
+
+Each side is a line with its own $\theta$ and $\rho$, so each side is an equation. A corner lies on two sides, so both have to be true at once:
+
+$$
+\begin{cases}
+x \cos\theta_1 + y \sin\theta_1 = \rho_1 \\
+x \cos\theta_2 + y \sin\theta_2 = \rho_2
+\end{cases}
+$$
+
+Two equations, two unknowns, one answer. Solve them the way you did at school, and you get:
+
+$$
+x = \frac{\rho_1 \sin\theta_2 - \rho_2 \sin\theta_1}{\sin(\theta_2 - \theta_1)}
+$$
+
+$$
+y = \frac{\rho_2 \cos\theta_1 - \rho_1 \cos\theta_2}{\sin(\theta_2 - \theta_1)}
+$$
+
+Here they are with real numbers. The ones in front of $x$ and $y$ are $\cos\theta$ and $\sin\theta$. In photos, $y$ counts downwards, so spots above the middle have a negative $y$.
+
+<CornerCrossing />
+
+When two lines run the same way, the bottom of the fraction is zero: they never cross, so there is no corner.
+
+</Maths>
+
+## Undo the tilt
+
+With four corners, it's tempting to just pull them into a rectangle. Try **Stretch** first, and watch the squares.
+
+<Figure wide caption="The same page, taken out three ways. The green squares are added to the paper to show what each way does to it.">
+  <Flatten />
+</Figure>
+
+Stretching shares the space out evenly, but a photo doesn't: the far end of the page is squeezed. The map that gets this right is called a **homography**. Name any spot on the flat page, and it tells you where to look in the photo.
+
+Its trick is a division. The further away a spot is, the bigger the number it gets divided by, and that's what makes far things small. Four corners are exactly enough to work out the whole map.
+
+<Maths title="The maths: how do four corners give the whole map?">
+
+Say a spot on the flat page is at $(u, v)$, and in the photo it's at $(x, y)$. The map between them is three small sums:
+
+$$
+\begin{aligned}
+w &= g u + h v + 1 \\
+x &= (a u + b v + c) / w \\
+y &= (d u + e v + f) / w
+\end{aligned}
+$$
+
+The $w$ is the number that makes far things small: it's bigger where the page is further away. You'll often see the three sums packed into one grid:
+
+$$
+w\begin{bmatrix} x \\ y \\ 1 \end{bmatrix} =
+\begin{bmatrix} a & b & c \\ d & e & f \\ g & h & 1 \end{bmatrix}
+\begin{bmatrix} u \\ v \\ 1 \end{bmatrix}
+$$
+
+So there are eight unknowns, $a$ to $h$. Now use the corners. On the flat page, call them $(0, 0)$, $(1, 0)$, $(1, 1)$ and $(0, 1)$. We know where each one is in the photo, which makes four pairs of matching points. Multiply the sums for $x$ and $y$ by $w$ and move everything with an unknown to the left. Each pair then gives two equations:
+
+$$
+\begin{aligned}
+a u + b v + c - g u x - h v x &= x \\
+d u + e v + f - g u y - h v y &= y
+\end{aligned}
+$$
+
+No unknown is squared or multiplied by another one. That makes it a **linear system**: eight equations, eight unknowns. In the table, each row is an equation and each column an unknown. Take rows away from each other until only one unknown is left in each, and out comes the bottom row.
+
+<EightEquations />
+
+Then the flat page is filled in, pixel by pixel: look up the place in the photo, and blend the four pixels around it. Going the other way, from photo to page, would leave some pixels empty. If you drag a corner in [Pick the page](#pick-the-page), all these numbers change with it.
+
+The same four corners even give away [the page's true proportions](https://www.microsoft.com/en-us/research/uploads/prod/2016/12/Whiteboard-It.pdf). That only works if the lens pointed at the middle of the photo, so cropping it first breaks this.
+
+</Maths>
+
+## Take away the light
+
+The shadow came along too. The obvious fix is to turn dark things black and everything else white. Try to save all the ink that way, then switch to **Remove the light**.
+
+<Figure wide caption="The light is tinted here so you can see it. After dividing, the last trace of grey is pushed to white.">
+  <CleanUp />
+</Figure>
+
+Even the best cut-off for the receipt, around 110, loses its two palest lines. Paper in shadow can be darker than pale ink in bright light. Dividing works because of what a camera records:
+
+$$
+\text{photo} \approx \text{light} \times \text{paper}
+$$
+
+Here "paper" is the colour really on the page, ink included.
+
+## Now make the PDF
+
+The last step is the easy one. A PDF can hold a JPEG as it is, so the clean page just goes inside.
+
+<Figure wide caption="Tap a step to see what it added. The PDF is made again from the full-size photo.">
+  <YourTurn fixHref="#pick-the-page" />
+</Figure>
+
+## What to tell a friend
+
+Your phone looks for edges, lets them vote for straight lines, and picks the four-sided shape with real edge all the way round. The four corners tell it how to undo the tilt. Then it divides out the light, and what's left is a clean page.
+
+That's the classic method, and it has limits: a white page on a white table can fool it, and a curled page stays curled. Newer iPhones find the page with [a program that learned from many example documents](https://developer.apple.com/videos/play/wwdc2021/10041/) instead.

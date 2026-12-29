@@ -1,0 +1,69 @@
+---
+/** The top of the home page: the word HOW?, with a machine in every letter and a way down through the dot. */
+import '@fontsource-variable/familjen-grotesk';
+import { HELLO, LETTERS } from './words';
+---
+
+<how-word class="group relative isolate flex min-h-[max(34rem,calc(100svh-5.25rem))] flex-col overflow-hidden font-display">
+  <canvas class="absolute inset-0 -z-20 size-full" aria-hidden="true"></canvas>
+
+  {/* Real buttons over the drawn letters, for taps, keyboards and screen readers. The script puts them in place. */}
+  <div class="group-data-falling:invisible" role="group" aria-label="The letters of HOW?" data-part="spots">
+    {
+      LETTERS.map(({ name, label }) => (
+        <button
+          class="absolute touch-pan-y cursor-none rounded-sm motion-reduce:cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-touch"
+          type="button"
+          data-letter={name}
+          aria-label={label}
+        />
+      ))
+    }
+    <button
+      class="absolute cursor-pointer touch-manipulation rounded-full focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink"
+      type="button"
+      data-do="deeper"
+      data-part="dot"
+      aria-label="Fall into the dot"
+    ></button>
+  </div>
+
+  <div
+    class="pointer-events-none relative mt-auto bg-linear-to-t from-paper from-70% to-transparent pt-10 sm:pt-14"
+    data-part="words"
+  >
+    <div class="mx-auto grid max-w-[90rem] gap-x-12 gap-y-4 px-5 pb-7 sm:px-12 sm:pb-9 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+      <div class="min-h-[14.5rem] sm:min-h-[10.5rem] lg:min-h-[11rem]" aria-live="polite">
+        <h1
+          class="max-w-[24ch] text-3xl leading-[1.05] font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl"
+          data-text="question"
+        >
+          {HELLO.question}
+        </h1>
+        <p class="mt-3 max-w-2xl font-body text-lg leading-normal text-ink-soft" data-text="answer">
+          {HELLO.answer}
+        </p>
+      </div>
+      <div class="pointer-events-auto grid gap-2 font-ui md:justify-items-end">
+        <div class="flex flex-wrap gap-2">
+          <button class="control hidden bg-paper group-data-falling:block" type="button" data-do="back">Climb out</button>
+          <button class="control min-w-40 touch-manipulation bg-touch font-semibold text-paper hover:text-ink" type="button" data-do="deeper">
+            <span data-text="deeper">Fall into the dot</span>
+          </button>
+        </div>
+        <a
+          class="inline-flex min-h-11 items-center text-base underline decoration-sea-deep decoration-2 underline-offset-4 hover:decoration-ink focus-visible:outline-3 focus-visible:outline-ink"
+          href="#articles"
+        >
+          See the questions answered so far
+        </a>
+      </div>
+    </div>
+  </div>
+</how-word>
+
+<script>
+  import { HowWord } from './how-word';
+
+  customElements.define('how-word', HowWord);
+</script>

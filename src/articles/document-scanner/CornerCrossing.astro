@@ -1,0 +1,23 @@
+---
+const corners = ['Top left', 'Top right', 'Bottom right', 'Bottom left'];
+---
+
+<scan-corner-crossing class="not-prose my-8 block font-ui">
+  <div class="grid grid-cols-2 gap-2 sm:flex" role="group" aria-label="Which corner to work out">
+    {corners.map((name, i) => (
+      <button class="control" type="button" data-choice={i} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>
+    ))}
+  </div>
+  <dl class="mt-5 grid items-baseline gap-x-5 gap-y-1.5 text-lg max-sm:[&_dd]:mb-2 sm:grid-cols-[auto_1fr] tabular-nums" aria-live="polite">
+    <dt class="text-base text-ink-soft" data-text="one-name"></dt><dd data-text="one"></dd>
+    <dt class="text-base text-ink-soft" data-text="two-name"></dt><dd data-text="two"></dd>
+    <dt class="text-base text-ink-soft">They cross at, from the middle</dt><dd data-text="met"></dd>
+    <dt class="text-base text-ink-soft">From the photo's top left</dt><dd class="font-semibold text-ellipsoid" data-text="pixel"></dd>
+  </dl>
+</scan-corner-crossing>
+
+<script>
+  import { CornerCrossingFigure } from './corner-crossing';
+
+  customElements.define('scan-corner-crossing', CornerCrossingFigure);
+</script>

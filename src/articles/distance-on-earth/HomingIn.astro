@@ -1,0 +1,31 @@
+---
+import ExamplePicker from './ExamplePicker.astro';
+---
+
+<homing-in class="block font-ui">
+  <ExamplePicker examples={['lagos-london', 'london-vancouver', 'fiji-samoa']} />
+  <p class="mt-5 text-base text-ink-soft">How far off is each guess?</p>
+  <canvas
+    class="block h-40 w-full"
+    role="img"
+    aria-label="A dot jumps from kilometres off to less than a millimetre off. The table below gives each guess."
+  ></canvas>
+  <table class="mt-4 w-full max-w-2xl text-base tabular-nums">
+    <thead>
+      <tr class="border-b border-sea-deep text-left text-ink-soft">
+        <th class="py-2 font-normal" scope="col">Guess</th>
+        <th class="py-2 font-normal" scope="col">Distance in km</th>
+        <th class="py-2 text-right font-normal" scope="col">Off by</th>
+      </tr>
+    </thead>
+    <tbody class="[&_td]:py-1.5 [&_th]:py-1.5 [&_th]:text-left [&_th]:font-normal"></tbody>
+  </table>
+  <p class="mt-3 max-w-2xl text-base" role="status" data-text="note"></p>
+  <button class="control mt-3" type="button" data-again>Watch it again</button>
+</homing-in>
+
+<script>
+  import { HomingIn } from './homing-in';
+
+  customElements.define('homing-in', HomingIn);
+</script>

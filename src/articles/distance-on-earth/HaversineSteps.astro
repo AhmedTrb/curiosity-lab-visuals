@@ -1,0 +1,56 @@
+---
+import ExamplePicker from './ExamplePicker.astro';
+
+const STEPS = ['Two points', 'North–south', 'East–west', 'Tunnel', 'Angle', 'Surface'];
+---
+
+<haversine-steps class="block font-ui">
+  <ExamplePicker examples={['lagos-new-york', 'lagos-london', 'london-vancouver']} />
+  <div class="mt-4 grid items-center gap-x-8 gap-y-4 md:grid-cols-[1fr_20rem]">
+    <canvas
+      class="block h-[clamp(19rem,48vw,30rem)] w-full cursor-grab touch-pan-y active:cursor-grabbing"
+      role="img"
+      aria-label="A see-through globe. The steps beside it draw straight lines through the ball between A and B, then open the angle at its centre, then follow the surface."
+    ></canvas>
+    <div>
+      <div aria-live="polite">
+        <p class="text-xl leading-snug font-semibold" data-text="title"></p>
+        <p class="mt-2 min-h-40 text-base" data-text="body"></p>
+      </div>
+      <p class="text-base tabular-nums" data-text="sum"></p>
+      <div class="mt-2 flex h-4 overflow-hidden rounded-sm bg-sea" aria-hidden="true">
+        <div class="bg-north-south transition-[width] duration-500" data-part="north-south"></div>
+        <div class="bg-east-west transition-[width] duration-500" data-part="east-west"></div>
+      </div>
+      <p class="mt-2 flex flex-wrap gap-x-5 text-base">
+        <span class="text-north-south">North–south part</span>
+        <span class="text-east-west">East–west part</span>
+      </p>
+    </div>
+  </div>
+  <div class="mt-4 flex flex-wrap items-center gap-2">
+    <button class="control" type="button" data-move="-1">Back</button>
+    <button class="control" type="button" data-move="1">Next</button>
+    <ol class="flex flex-wrap gap-x-1">
+      {
+        STEPS.map((name, i) => (
+          <li>
+            <button
+              class="min-h-11 cursor-pointer px-2 text-base text-ink-soft underline-offset-8 hover:text-ink focus-visible:outline-3 focus-visible:outline-ink aria-[current=step]:text-ink aria-[current=step]:underline aria-[current=step]:decoration-touch aria-[current=step]:decoration-4"
+              type="button"
+              data-step={i}
+            >
+              {i + 1}. {name}
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</haversine-steps>
+
+<script>
+  import { HaversineSteps } from './haversine-steps';
+
+  customElements.define('haversine-steps', HaversineSteps);
+</script>

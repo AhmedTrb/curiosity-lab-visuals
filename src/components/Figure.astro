@@ -1,0 +1,14 @@
+---
+/** Frame and caption for any visual. Use `wide` for visuals that need room, such as maps. */
+interface Props {
+  caption: string;
+  wide?: boolean;
+}
+
+const { caption, wide = false } = Astro.props;
+---
+
+<figure class="not-prose my-10" data-wide={wide || undefined}>
+  <slot />
+  <figcaption class="mt-3 max-w-2xl font-ui text-base leading-normal text-ink-soft">{caption}</figcaption>
+</figure>

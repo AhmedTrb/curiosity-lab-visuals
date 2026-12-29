@@ -1,0 +1,147 @@
+---
+question: How far apart are two points on Earth?
+summary: Three ways to turn latitude and longitude into a distance, from badly wrong to nearly perfect.
+date: 2026-12-15
+topics: [Geography, Mathematics]
+---
+
+import Figure from '../../components/Figure.astro';
+import CentralAngle from './CentralAngle.astro';
+import DistanceMap from './DistanceMap.astro';
+import FlatGlobe from './FlatGlobe.astro';
+import HaversineSteps from './HaversineSteps.astro';
+import HomingIn from './HomingIn.astro';
+import ShrinkingDegree from './ShrinkingDegree.astro';
+import SquashedEarth from './SquashedEarth.astro';
+
+You have the latitude and longitude of two places and want the distance between them. The answer depends on what shape you think the Earth is. Here are three answers: a flat grid, a sphere, and a slightly squashed sphere.
+
+Drag the pins, or type coordinates, and compare them.
+
+<Figure wide caption="The map opens on Lagos (A) and Abuja (B). The orange line is the one flat Pythagoras measures, and the blue line is the shortest path. Differences are measured against WGS84, the most accurate of the three.">
+  <DistanceMap />
+</Figure>
+
+## Flat Pythagoras, and why it is wrong
+
+Latitude and longitude look like $y$ and $x$ on graph paper, so it is tempting to use Pythagoras. Write latitude as $\varphi$ and longitude as $\lambda$, both in degrees:
+
+$$
+d = k\sqrt{(\varphi_2 - \varphi_1)^2 + (\lambda_2 - \lambda_1)^2}
+$$
+
+Here $k \approx 111.2$ km, the length of one degree around the Earth.
+
+For Lagos to Abuja this gives 529.42 km. The WGS84 answer is 525.51 km, so it is less than 1% off. That looks fine, but only because both cities are near the equator.
+
+Now drag the pins to Oslo (59.9139, 10.7522) and Helsinki (60.1699, 24.9384). Flat Pythagoras says about 1,578 km. The real distance is about 790 km, half as much.
+
+To see why, roll the flat map up into a ball and watch the orange line.
+
+<Figure wide caption="The same two lines on a flat map and on a globe. The numbers measure each line on the shape you see. Drag the globe to turn it, or move the pins on the first map to try your own points.">
+  <FlatGlobe />
+</Figure>
+
+Two things go wrong.
+
+**Degrees of longitude shrink.** Lines of longitude meet at the poles. One degree of longitude is about 111 km at the equator, but only about 56 km at 60° north. The formula uses 111 km everywhere.
+
+<Figure wide caption="One line of latitude, lit up on the globe and then unrolled. The dotted box is the flat map. The shape inside it is the Earth with every line of latitude at its real length.">
+  <ShrinkingDegree />
+</Figure>
+
+**The map has an edge, and the Earth does not.** Longitude jumps from 180° to −180° in the Pacific. Two points on the equator at 179.5° and −179.5° are 111 km apart, but flat Pythagoras goes the long way round and says 39,919 km. Choose Fiji to Samoa in the rolling map above to see it happen.
+
+## Haversine: distance on a sphere
+
+Treat the Earth as a ball instead. Draw a line from its centre to each point. The angle between those lines, $\theta$, is called the central angle. If you measure it in radians, the distance along the surface is
+
+$$
+d = R\,\theta
+$$
+
+where $R = 6371.0088$ km is the Earth's mean radius.
+
+<Figure caption="The Earth cut through its centre and both points. It shows the points you chose on the map, so move them further apart to open the angle.">
+  <CentralAngle />
+</Figure>
+
+So the whole problem is finding $\theta$. The haversine formula does it in two steps:
+
+$$
+h = \sin^2\!\left(\frac{\Delta\varphi}{2}\right) + \cos\varphi_1\,\cos\varphi_2\,\sin^2\!\left(\frac{\Delta\lambda}{2}\right)
+$$
+
+$$
+\theta = 2\arcsin\sqrt{h}
+$$
+
+Every piece of that formula is a straight line you can see inside the ball. Step through it:
+
+<Figure wide caption="The haversine formula, one line at a time. The bar shows how much of h comes from each direction.">
+  <HaversineSteps />
+</Figure>
+
+Here is what each part does:
+
+- $\Delta\varphi$ and $\Delta\lambda$ are the differences in latitude and longitude.
+- $\sin^2(\Delta\varphi/2)$ is the north–south part. The sine of half an angle is half the straight line through the ball between two points that far apart, for a ball of radius 1. Squaring it sets up a sum of squares, as in Pythagoras.
+- $\sin^2(\Delta\lambda/2)$ is the same idea for east–west. It also fixes the 180° problem: a difference of 359° gives the same value as a difference of 1°.
+- $\cos\varphi_1\cos\varphi_2$ shrinks the east–west part. It is close to 1 near the equator, about 0.25 at 60° north, and 0 at a pole. It sits inside a square, so 0.25 means half the length. This is the correction flat Pythagoras was missing.
+- $h$ adds the two parts. It is the square of half the straight line between the points, for a ball of radius 1.
+- $2\arcsin\sqrt{h}$ turns that straight line back into an angle.
+
+For Lagos to Abuja:
+
+$$
+\begin{aligned}
+h &= 0.0004959 + 0.9811 \times 0.0012298 \\
+  &\approx 0.0017025 \\
+\theta &\approx 0.08255 \text{ radians} \approx 4.73^\circ \\
+d &\approx 6371.0088 \times 0.08255 \\
+  &\approx 525.9 \text{ km}
+\end{aligned}
+$$
+
+## WGS84: distance on an ellipsoid
+
+The Earth spins, and that makes it bulge at the equator. WGS84, the model that GPS uses, describes it as an ellipsoid with two radii:
+
+$$
+\begin{aligned}
+a &= 6378.137 \text{ km (equator)} \\
+b &\approx 6356.752 \text{ km (poles)}
+\end{aligned}
+$$
+
+<Figure wide caption="The Earth against the perfect ball that haversine assumes. The labels give the real gaps in kilometres, however much you exaggerate the drawing.">
+  <SquashedEarth />
+</Figure>
+
+The two radii differ by about 21 km, or 1 part in 298:
+
+$$
+f = \frac{a - b}{a} = \frac{1}{298.257223563}
+$$
+
+The shortest path along this surface is called a geodesic. There is no short formula for its length, so software works it out step by step until the answer stops changing. This page uses [GeographicLib](https://geographiclib.sourceforge.io/), whose results are accurate to well under a millimetre on this model.
+
+Here is that step-by-step work. It uses Thaddeus Vincenty's older method, because its rounds are easy to follow.
+
+<Figure wide caption="The first guess is the haversine answer. Further right is closer to the truth, and digits turn green once they are right.">
+  <HomingIn />
+</Figure>
+
+The squash is small, but it adds up. From Lagos to London (51.5072, −0.1276), haversine gives 5,012.3 km and WGS84 gives 4,997.5 km. The sphere is about 15 km too long, or 0.3%.
+
+## When is each one good enough?
+
+| Method | Error against WGS84 | Good enough for |
+| --- | --- | --- |
+| Flat Pythagoras | Under 1% at best, 100% at 60° north, far worse across 180° | Nothing you need to trust |
+| Haversine | At most about 0.6% | Sorting by distance, "shops near me", rough trip lengths |
+| WGS84 geodesic | It is the reference | Surveying, aviation, boundaries, anything measured or legal |
+
+As a rule of thumb, use haversine when an error of 5 metres per kilometre doesn't matter, and WGS84 when it does. With a library, the WGS84 answer takes one line of code, so accuracy costs you very little.
+
+None of these is the distance you would travel. They all ignore hills, roads and altitude.

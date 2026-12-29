@@ -1,0 +1,33 @@
+---
+/** Every article as a wide row: the linked question, and a small scene that shows its idea. Newest first. */
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import { getArticles } from '../lib/articles';
+
+const articles = await getArticles();
+/** An article has a scene when its folder has a Preview.astro. */
+const previews = import.meta.glob<{ default: AstroComponentFactory }>('../articles/*/Preview.astro', { eager: true });
+const rows = articles.map(({ id, data }) => ({ id, data, Preview: previews[`../articles/${id}/Preview.astro`]?.default }));
+---
+
+<ul class="grid gap-20 lg:gap-28">
+  {
+    rows.map(({ id, data, Preview }) => (
+      <li class="group relative grid gap-x-16 gap-y-7 md:grid-cols-[minmax(0,1fr)_38%] lg:grid-cols-[minmax(0,1fr)_40%] md:items-center">
+        <div>
+          <h2 class="mb-5 font-ui text-4xl leading-[1.05] font-semibold tracking-tight text-balance md:text-[clamp(2rem,4.5vw,4.5rem)]">
+            {/* The link covers the whole row, so the picture opens the article too. */}
+            <a
+              class="underline decoration-sea-deep decoration-[0.06em] underline-offset-[0.12em] group-hover:decoration-touch after:absolute after:-inset-3 focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-ink"
+              href={`/articles/${id}/`}
+            >
+              {data.question}
+            </a>
+          </h2>
+          <p class="max-w-xl">{data.summary}</p>
+          <p class="mt-2 font-ui text-base text-ink-soft">{data.topics.join(', ')}</p>
+        </div>
+        {Preview && <Preview />}
+      </li>
+    ))
+  }
+</ul>

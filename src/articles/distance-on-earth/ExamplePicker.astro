@@ -1,0 +1,21 @@
+---
+import { EXAMPLES, PINS, type ExampleId } from './examples';
+
+interface Props {
+  /** The first example is the one the visual opens on. */
+  examples: readonly ExampleId[];
+}
+
+const { examples } = Astro.props;
+const choices = [...examples.map((id) => ({ id, label: EXAMPLES[id].label })), { id: PINS, label: 'Your pins' }];
+---
+
+<div class="flex flex-wrap gap-2" role="group" aria-label="Choose two points">
+  {
+    choices.map(({ id, label }, i) => (
+      <button class="control" type="button" data-example={id} aria-pressed={i === 0 ? 'true' : 'false'}>
+        {label}
+      </button>
+    ))
+  }
+</div>

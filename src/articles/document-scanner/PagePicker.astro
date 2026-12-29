@@ -1,0 +1,85 @@
+---
+/** The scanner's shapes and their scores, and a way to move the corners of the page. */
+const ROWS = ['Shape 1', 'Shape 2', 'Shape 3', 'Your corners'];
+const CORNERS = ['Top left', 'Top right', 'Bottom right', 'Bottom left'];
+---
+
+<scan-page-picker class="block font-ui">
+  <div class="grid gap-x-8 gap-y-3 md:grid-cols-[1fr_19rem] md:items-center">
+    <div class="relative -mx-3 overflow-hidden">
+      <canvas
+        class="block h-[max(18rem,min(133vw,54svh))] w-full sm:h-[clamp(22rem,78svh,42rem)]"
+        role="img"
+        aria-label="A photo with a possible page outlined on it"></canvas>
+      <p class="pointer-events-none absolute inset-0 grid place-items-center text-xl font-semibold" data-text="working">
+        Getting a photo ready
+      </p>
+      {
+        CORNERS.map((name, i) => (
+          <button
+            class="absolute top-0 left-0 size-12 cursor-grab touch-none rounded-full outline-none select-none active:cursor-grabbing"
+            type="button"
+            data-corner={i}
+            aria-label={`${name} corner`}
+            aria-describedby="scan-corner-help"
+            hidden
+          />
+        ))
+      }
+      <span class="sr-only" id="scan-corner-help">Arrow keys move it. Hold Shift to move faster.</span>
+    </div>
+
+    <div>
+      <ol>
+        {
+          ROWS.map((name, i) => (
+            <li>
+              <button
+                class="group grid min-h-12 w-full cursor-pointer grid-cols-[2rem_1fr_3.25rem] items-center gap-x-3 text-left sm:min-h-14 text-base focus-visible:outline-3 focus-visible:outline-ink disabled:cursor-default disabled:opacity-40"
+                type="button"
+                data-row={i}
+                disabled
+              >
+                <svg class="h-10 w-8 overflow-visible" aria-hidden="true" data-part="glyph">
+                  <path
+                    class="fill-none stroke-sea-deep stroke-[1.5] group-aria-[current=step]:fill-ellipsoid/25 group-aria-[current=step]:stroke-ellipsoid"
+                    vector-effect="non-scaling-stroke"
+                  />
+                </svg>
+                <span class="min-w-0">
+                  <span class="text-touch decoration-2 underline-offset-6 group-hover:underline group-disabled:text-ink-soft group-disabled:no-underline group-aria-[current=step]:font-semibold group-aria-[current=step]:text-ink group-aria-[current=step]:underline group-aria-[current=step]:decoration-touch group-aria-[current=step]:decoration-4">
+                    {name}
+                  </span>
+                  <svg class="mt-2 block h-2.5 w-full" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true">
+                    <path class="stroke-sea-deep" stroke-width="1.5" d="M0 5H1000" vector-effect="non-scaling-stroke" />
+                    <path class="stroke-ellipsoid" stroke-width="10" data-part="strip" />
+                    <path class="stroke-paper" stroke-width="3" data-part="ticks" vector-effect="non-scaling-stroke" />
+                  </svg>
+                </span>
+                <span class="self-end text-right text-xl leading-none font-semibold tabular-nums" data-part="score" />
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="mt-4 grid grid-cols-2 gap-2">
+        <div class="grid *:[grid-area:1/1]">
+          <button class="control px-2" type="button" data-part="next" disabled>Next shape</button>
+          <button class="control invisible px-2" type="button" data-part="undo">Undo my fix</button>
+        </div>
+        <button class="control px-2" type="button" data-part="fix" aria-pressed="false" disabled>Fix the corners</button>
+      </div>
+      <div class="mt-5" aria-live="polite">
+        <p class="min-h-7 text-xl leading-snug font-semibold" data-text="title"></p>
+        <p class="mt-1 min-h-24 text-base leading-normal" data-text="body"></p>
+      </div>
+      <p class="sr-only" aria-live="polite" data-text="spoken"></p>
+    </div>
+  </div>
+</scan-page-picker>
+
+<script>
+  import { PagePicker } from './page-picker';
+
+  customElements.define('scan-page-picker', PagePicker);
+</script>

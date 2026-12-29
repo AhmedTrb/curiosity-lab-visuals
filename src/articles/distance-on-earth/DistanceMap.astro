@@ -1,0 +1,111 @@
+---
+import 'leaflet/dist/leaflet.css';
+import { compareDistances, type Method } from './distance';
+import { formatDifference, formatKm } from './format';
+import { INITIAL_PAIR } from './points-store';
+
+const POINTS = ['a', 'b'] as const;
+const AXES = [
+  { axis: 'lat', label: 'Latitude' },
+  { axis: 'lng', label: 'Longitude' },
+] as const;
+const METHODS: readonly { method: Method; label: string; bar: string }[] = [
+  { method: 'flat', label: 'Flat Pythagoras', bar: 'bg-flat' },
+  { method: 'haversine', label: 'Haversine (sphere)', bar: 'bg-sphere' },
+  { method: 'wgs84', label: 'WGS84 (ellipsoid)', bar: 'bg-ellipsoid' },
+];
+
+const comparison = compareDistances(INITIAL_PAIR.a, INITIAL_PAIR.b);
+---
+
+<distance-map class="block font-ui">
+  {/* Short enough on a phone to leave room to scroll past it. Isolated because Leaflet uses high z-indexes. */}
+  <div
+    class="night-map isolate h-[clamp(18rem,55svh,30rem)] bg-sea!"
+    data-map
+    role="group"
+    aria-label="Map with pins A and B"
+  >
+  </div>
+  <p class="mt-1 text-sm" data-map-note hidden>
+    The map background could not load. The pins, boxes and distances still work.
+  </p>
+
+  <div class="mt-5 grid gap-x-10 gap-y-6 md:grid-cols-[19rem_1fr]">
+    <div class="grid grid-cols-2 gap-5">
+      {
+        POINTS.map((point) => (
+          <fieldset class="min-w-0">
+            <legend class="font-semibold">Point {point.toUpperCase()}</legend>
+            {AXES.map(({ axis, label }) => {
+              const id = `distance-${point}-${axis}`;
+              return (
+                <div class="mt-2">
+                  <label class="block text-base text-ink-soft" for={id}>
+                    {label}
+                  </label>
+                  {/* Text stays at 16px or more, or iOS zooms the page on focus. */}
+                  <input
+                    class="min-h-11 w-full rounded-sm border-2 border-touch bg-paper px-2.5 text-base tabular-nums focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink aria-invalid:bg-touch-pale aria-invalid:ring-2 aria-invalid:ring-touch"
+                    id={id}
+                    type="text"
+                    autocomplete="off"
+                    spellcheck="false"
+                    value={INITIAL_PAIR[point][axis]}
+                    data-point={point}
+                    data-axis={axis}
+                    aria-describedby={`${id}-error`}
+                  />
+                  <p class="mt-1 text-sm text-touch" id={`${id}-error`} role="status" />
+                </div>
+              );
+            })}
+          </fieldset>
+        ))
+      }
+    </div>
+
+    <div>
+      <table class="w-full text-[0.9375rem] leading-snug tabular-nums">
+        <thead>
+          <tr class="border-b border-sea-deep align-top text-ink-soft">
+            <th class="py-2.5 text-left font-normal" scope="col">Method</th>
+            <th class="py-2.5 pl-3 text-right font-normal" scope="col">Distance</th>
+            <th class="py-2.5 pl-3 text-right font-normal" scope="col">Difference from WGS84</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            METHODS.map(({ method, label, bar }) => (
+              <tr class="border-b border-sea-deep align-top">
+                <th class="py-2.5 text-left font-normal" scope="row">
+                  {label}
+                  {/* The distances as bars, so a wrong one is easy to spot. */}
+                  <span class="mt-2 block h-2 w-full bg-sea" aria-hidden="true">
+                    <span class={`block h-full ${bar}`} data-bar={method} />
+                  </span>
+                </th>
+                <td class="py-2.5 pl-3 text-right font-semibold whitespace-nowrap" data-km={method}>
+                  {formatKm(comparison[method].km)}
+                </td>
+                <td class="py-2.5 pl-3 text-right" data-difference={method}>
+                  {method === 'wgs84' ? 'Reference' : formatDifference(comparison[method])}
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <p class="sr-only" role="status" data-announcement></p>
+      <p class="mt-2 text-sm" data-stale-note hidden>
+        These distances use the last valid coordinates. Fix the marked box to update them.
+      </p>
+    </div>
+  </div>
+</distance-map>
+
+<script>
+  import { DistanceMap } from './distance-map';
+
+  customElements.define('distance-map', DistanceMap);
+</script>

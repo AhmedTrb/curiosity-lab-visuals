@@ -1,0 +1,46 @@
+---
+const corners = ['Top left', 'Top right', 'Bottom right', 'Bottom left'];
+const unknowns = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+---
+
+<scan-eight-equations class="not-prose my-8 block font-ui">
+  <div class="grid grid-cols-2 gap-2 sm:flex" role="group" aria-label="Which corner's two equations to show">
+    {corners.map((name, i) => (
+      <button class="control" type="button" data-choice={i} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>
+    ))}
+  </div>
+  <p class="mt-5 text-lg" data-text="pair" aria-live="polite"></p>
+  <table class="mt-3 w-full table-fixed border-collapse text-right text-xs tabular-nums sm:text-base">
+    <colgroup>
+      {unknowns.map((_, i) => <col class={i < 6 ? 'w-[9%]' : 'w-[15%]'} />)}
+      <col class="w-[16%]" />
+    </colgroup>
+    <thead>
+      <tr class="text-ink-soft">
+        {unknowns.map((name) => <th class="py-1 pr-1 font-normal italic sm:pr-3" scope="col">{name}</th>)}
+        <th class="py-1 pr-1 font-normal sm:pr-3" scope="col"><span aria-label="equals">=</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {Array.from({ length: 8 }, () => (
+        <tr class="border-t border-sea-deep/50 text-ink-soft data-on:bg-sea data-on:text-ink">
+          {unknowns.map(() => <td class="py-1.5 pr-1 sm:pr-3" />)}
+          <td class="py-1.5 pr-1 font-semibold text-ellipsoid sm:pr-3" />
+        </tr>
+      ))}
+    </tbody>
+    <tfoot>
+      <tr class="border-t-2 border-sea-deep font-semibold text-ink" data-part="solved">
+        {unknowns.map(() => <td class="py-2 pr-1 sm:pr-3" />)}
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+  <p class="mt-4 text-lg leading-normal tabular-nums" data-text="check"></p>
+</scan-eight-equations>
+
+<script>
+  import { EightEquationsFigure } from './eight-equations';
+
+  customElements.define('scan-eight-equations', EightEquationsFigure);
+</script>

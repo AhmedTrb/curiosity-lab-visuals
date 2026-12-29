@@ -1,0 +1,11 @@
+---
+/** The home page around a hero: the hero goes in the slot, and the articles come below it. */
+import Base from '../layouts/Base.astro';
+import ArticleList from './ArticleList.astro';
+---
+
+<Base title="Curiosity Lab" description="Questions answered with articles you can play with." isWide>
+  <Fragment slot="hero"><slot /></Fragment>
+  <p id="articles" class="mb-10 scroll-mt-8 text-ink-soft sm:mb-20">Questions answered with articles you can play with.</p>
+  <ArticleList />
+</Base>

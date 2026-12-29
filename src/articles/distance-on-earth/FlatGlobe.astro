@@ -1,0 +1,38 @@
+---
+import ExamplePicker from './ExamplePicker.astro';
+---
+
+<flat-globe class="block font-ui">
+  <ExamplePicker examples={['london-vancouver', 'oslo-helsinki', 'fiji-samoa']} />
+  <canvas
+    class="mt-4 block h-[clamp(17rem,50vw,30rem)] w-full cursor-grab touch-pan-y active:cursor-grabbing"
+    role="img"
+    aria-label="A flat world map that rolls up into a globe. An orange line is straight on the flat map. A blue line is the shortest path on the globe."
+  ></canvas>
+  <div class="mt-3 grid items-center gap-x-6 gap-y-3 sm:grid-cols-[auto_1fr_auto]">
+    <button class="control min-w-44" type="button" data-roll data-text="roll">Roll it up</button>
+    <label class="flex items-center gap-3 text-base text-ink-soft">
+      Flat
+      <input class="slider" type="range" min="0" max="1" step="0.001" value="0" aria-label="Roll the flat map into a globe" />
+      Globe
+    </label>
+    <button class="control" type="button" data-race>Race along both lines</button>
+  </div>
+  <dl class="mt-5 grid gap-x-10 gap-y-4 sm:grid-cols-2">
+    <div class="border-l-4 border-flat pl-4">
+      <dt class="text-base text-ink-soft">Flat Pythagoras line, measured on this shape</dt>
+      <dd class="text-2xl font-semibold tabular-nums" data-text="flat"></dd>
+    </div>
+    <div class="border-l-4 border-sphere pl-4">
+      <dt class="text-base text-ink-soft">Shortest path on a globe, measured on this shape</dt>
+      <dd class="text-2xl font-semibold tabular-nums" data-text="sphere"></dd>
+    </div>
+  </dl>
+  <p class="mt-4 min-h-14 max-w-2xl text-base" role="status" data-text="verdict"></p>
+</flat-globe>
+
+<script>
+  import { FlatGlobe } from './flat-globe';
+
+  customElements.define('flat-globe', FlatGlobe);
+</script>

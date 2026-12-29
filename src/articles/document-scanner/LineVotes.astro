@@ -1,0 +1,55 @@
+<scan-line-votes class="@container block font-ui">
+  <div class="relative grid gap-3 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] @2xl:gap-10">
+    <canvas class="pointer-events-none absolute inset-0 size-full" aria-hidden="true"></canvas>
+    <div
+      class="relative h-64 cursor-pointer touch-pan-y select-none focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink @2xl:h-[min(72svh,36rem)]"
+      data-part="photo"
+      role="application"
+      tabindex="0"
+      aria-label="Edge dots on the photo. Arrow keys move the dot, Enter adds one, Delete removes it."
+    >
+    </div>
+    <div class="grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] gap-x-2 text-sm leading-tight text-ink-soft @2xl:text-base">
+      <p class="col-start-2 pb-1.5" aria-hidden="true">Up or down: how far from the middle</p>
+      <div class="row-start-2 flex flex-col justify-between text-right" aria-hidden="true">
+        <span>above</span><span>middle</span><span>below</span>
+      </div>
+      <div
+        class="col-start-2 row-start-2 h-40 cursor-pointer touch-pan-y select-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink @2xl:h-auto"
+        data-part="board"
+        role="slider"
+        tabindex="0"
+        aria-label="The line on the voting board"
+        aria-valuemin="0"
+        aria-valuemax="179"
+        aria-valuenow="0"
+      >
+      </div>
+      <div class="col-start-2" aria-hidden="true">
+        <svg class="block h-7 w-full overflow-visible" data-part="leans">
+          {
+            [0, 30, 60, 90, 120, 150, 180].map((angle) => (
+              <svg x={`${(angle / 180) * 100}%`} y="14" class="overflow-visible">
+                <line y1="-9" y2="9" class="stroke-ink-soft stroke-2" transform={`rotate(${angle})`} />
+              </svg>
+            ))
+          }
+        </svg>
+        <p>Across: which way the line leans</p>
+      </div>
+    </div>
+  </div>
+  <div class="mt-4 grid gap-x-10 gap-y-3 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] @2xl:items-start">
+    <p class="min-h-[4.2em] text-lg leading-snug" data-text="note" aria-live="polite">Looking for edges.</p>
+    <div class="flex flex-wrap gap-2.5 @2xl:justify-end">
+      <button class="control min-w-[10.4rem] whitespace-nowrap" type="button" data-part="all" disabled>Let every dot vote</button>
+      <button class="control" type="button" data-part="clear" disabled>New dots</button>
+    </div>
+  </div>
+</scan-line-votes>
+
+<script>
+  import { LineVotes } from './line-votes';
+
+  customElements.define('scan-line-votes', LineVotes);
+</script>

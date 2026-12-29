@@ -1,0 +1,17 @@
+---
+/** The scene beside this question on the home page. The distances are worked out here, to send less code. */
+import { flatKm, haversineKm } from './distance';
+import { EXAMPLES } from './examples';
+
+const { a, b } = EXAMPLES['london-vancouver'].pair;
+---
+
+<distance-preview class="block font-ui" data-flat-km={flatKm(a, b)} data-short-km={haversineKm(a, b)}>
+  <canvas class="block aspect-4/3 w-full" aria-hidden="true"></canvas>
+</distance-preview>
+
+<script>
+  import { DistancePreview } from './preview';
+
+  customElements.define('distance-preview', DistancePreview);
+</script>

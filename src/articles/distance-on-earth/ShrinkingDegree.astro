@@ -1,0 +1,23 @@
+
+<shrinking-degree class="block font-ui">
+  <canvas
+    class="block h-[34rem] w-full touch-pan-y sm:h-[clamp(15rem,36vw,22rem)]"
+    role="img"
+    aria-label="A globe with one line of latitude lit up. Beside it, that line is unrolled and laid across a flat map. The real line gets shorter towards the poles, while the flat map keeps it the same length."
+  ></canvas>
+  <label class="mt-4 block max-w-2xl text-base text-ink-soft">
+    Move towards a pole
+    <input class="slider" type="range" min="-90" max="90" step="1" value="0" />
+  </label>
+  <p class="mt-1 max-w-2xl text-lg">
+    At <strong class="font-semibold tabular-nums" data-text="latitude"></strong>, one degree of longitude is
+    <strong class="font-semibold text-sphere whitespace-nowrap tabular-nums" data-text="real"></strong>. Flat Pythagoras still uses
+    <strong class="font-semibold text-flat whitespace-nowrap tabular-nums" data-text="flat"></strong>.
+  </p>
+</shrinking-degree>
+
+<script>
+  import { ShrinkingDegree } from './shrinking-degree';
+
+  customElements.define('shrinking-degree', ShrinkingDegree);
+</script>
