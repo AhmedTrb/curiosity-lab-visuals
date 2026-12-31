@@ -1,0 +1,41 @@
+---
+/**
+ * The sentence and the buttons under a scene that extends `StepScene`. Whatever is put inside is the extra control:
+ * its room is kept free, and it appears after the last step.
+ */
+import type { Step } from './types';
+
+interface Props {
+  steps: readonly Step[];
+  /** Sentences that the scene may `say()` later, so that room is kept for them too. */
+  otherSentences?: readonly string[];
+}
+
+const { steps, otherSentences = [] } = Astro.props;
+/** Everything the middle button can say. All of it takes its room, so that the button keeps its size. */
+const playWords = ['Play', 'Pause', 'Play again', 'Start again'];
+const sentences = [...steps.map(({ sentence }) => sentence), ...otherSentences];
+---
+
+<div class="mt-4 max-w-2xl">
+  {/* Every sentence takes its room, one on top of the other, so that nothing below moves when they change. */}
+  <div class="grid text-xl leading-snug font-semibold text-pretty">
+    {sentences.map((sentence) => <p class="invisible col-start-1 row-start-1" aria-hidden="true">{sentence}</p>)}
+    <p class="col-start-1 row-start-1" data-text="sentence" aria-live="polite">{steps[0]?.sentence}</p>
+  </div>
+  <p class="mt-2 text-base text-ink-soft" data-part="problem" hidden>
+    The coastlines couldn't be downloaded, so there is no picture. Check your connection and reload the page.
+  </p>
+  {/* The row has to fit in 265 pixels: a small phone with a scrollbar. */}
+  <div class="mt-4 flex items-center gap-1.5 whitespace-nowrap sm:gap-2">
+    <button class="control px-2 sm:px-4" type="button" data-part="back" disabled>Back</button>
+    <button class="control grid place-items-center px-2 sm:px-4" type="button" data-part="play">
+      {playWords.map((words) => <span class="invisible col-start-1 row-start-1" aria-hidden="true">{words}</span>)}
+      <span class="col-start-1 row-start-1" data-text="play">Play</span>
+    </button>
+    <button class="control px-2 sm:px-4" type="button" data-part="next">Next</button>
+    <span class="ml-auto text-base text-ink-soft tabular-nums" data-text="count" aria-hidden="true">1/{steps.length}</span>
+    <span class="sr-only" data-text="spoken-count">Step 1 of {steps.length}</span>
+  </div>
+  {Astro.slots.has('default') && <div class="invisible mt-5" data-part="extra" inert><slot /></div>}
+</div>

@@ -3,7 +3,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 /** Add a topic here before using it in an article. Anything else fails the build. */
-const TOPICS = ['Computing', 'Geography', 'Mathematics'] as const;
+const TOPICS = ['Computing', 'Geography', 'Mathematics', 'Space'] as const;
 
 const articles = defineCollection({
   // One folder per article. The folder name becomes the URL.

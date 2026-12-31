@@ -1,0 +1,26 @@
+---
+import { aboutStrip, STEPS } from './one-strip-steps';
+import StepControls from './StepControls.astro';
+---
+
+<crs-one-strip class="block font-ui">
+  {/* The drawing is always 4 to 3. On a low screen it gets narrower instead of wider than high. */}
+  <canvas
+    class="mx-auto block aspect-4/3 w-full max-w-[calc(70svh*4/3)] touch-pan-y select-none"
+    role="img"
+    aria-label="The Earth, cut from pole to pole into 60 thin strips. One strip is lifted off, laid flat and measured in metres."
+  ></canvas>
+  <StepControls steps={STEPS} otherSentences={[aboutStrip(22), aboutStrip(60)]}>
+    <p class="mb-2 text-base text-ink-soft">Choose another strip. The globe comes back, and you can turn it too.</p>
+    <div class="flex flex-wrap gap-2">
+      <button class="control" type="button" data-part="west">One to the west</button>
+      <button class="control" type="button" data-part="east">One to the east</button>
+    </div>
+  </StepControls>
+</crs-one-strip>
+
+<script>
+  import { OneStrip } from './one-strip';
+
+  customElements.define('crs-one-strip', OneStrip);
+</script>

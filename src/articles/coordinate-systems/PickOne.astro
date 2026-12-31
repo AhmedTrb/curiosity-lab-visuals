@@ -1,0 +1,36 @@
+---
+/** "Your turn": one country in all five systems at the same scale, and what each system is good for. */
+import StepControls from './StepControls.astro';
+import { FACTS } from './facts';
+import { REMARKS, STEPS } from './pick-one-steps';
+import type { CountryName } from './types';
+
+const countries = Object.keys(REMARKS) as CountryName[];
+---
+
+<crs-pick-one class="block font-ui">
+  {/* On a phone, the drawing and the countries below it fit on one screen, also when it is held sideways. */}
+  <canvas
+    class="mx-auto block aspect-5/7 max-h-[max(53svh,min(14rem,75svh))] w-full touch-pan-y sm:aspect-3/2 sm:max-h-[max(70svh,min(14rem,75svh))]"
+    role="img"
+    aria-label="Five cards show one country at the same scale: in Web Mercator, in degrees, in a UTM strip, in an equal-area map and on the polar sheet. It has a different size or shape in each."
+  ></canvas>
+  <p class="mt-2 text-base text-ink-soft">Dark dashed line: the true size.</p>
+  {/* Not inside StepControls, because the sentence would push these too far from the drawing. StepScene switches them on after the last step. */}
+  <div class="mt-3 grid max-w-2xl grid-cols-3 gap-2 min-[500px]:grid-cols-6 inert:opacity-40" role="group" aria-label="Choose a country" data-part="extra" inert>
+    {
+      countries.map((name) => (
+        <button class="control px-0.5 text-sm md:text-base" type="button" data-country={name} aria-pressed={String(name === 'Greenland') as 'true' | 'false'}>
+          {FACTS[name].title}
+        </button>
+      ))
+    }
+  </div>
+  <StepControls steps={STEPS} otherSentences={Object.values(REMARKS)} />
+</crs-pick-one>
+
+<script>
+  import { PickOne } from './pick-one';
+
+  customElements.define('crs-pick-one', PickOne);
+</script>

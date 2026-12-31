@@ -1,0 +1,13 @@
+---
+/** The scene beside this question on the home page. */
+---
+
+<crs-preview class="block font-ui">
+  <canvas class="block aspect-4/3 w-full" aria-hidden="true"></canvas>
+</crs-preview>
+
+<script>
+  import { CoordinateSystemsPreview } from './preview';
+
+  customElements.define('crs-preview', CoordinateSystemsPreview);
+</script>

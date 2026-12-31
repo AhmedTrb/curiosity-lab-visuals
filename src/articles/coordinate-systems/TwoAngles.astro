@@ -1,0 +1,31 @@
+---
+import StepControls from './StepControls.astro';
+import { STEPS } from './two-angles-steps';
+import { sentenceFor } from './two-angles-look';
+
+const MOVES = [
+  { part: 'west', words: 'West' },
+  { part: 'south', words: 'South' },
+  { part: 'north', words: 'North' },
+  { part: 'east', words: 'East' },
+];
+---
+
+<crs-two-angles class="block font-ui">
+  <canvas
+    class="mx-auto block aspect-square max-h-[70svh] w-full touch-pan-y select-none focus-visible:outline-3 focus-visible:outline-ink sm:aspect-4/3"
+    role="img"
+    aria-label="A globe. A dot turns 51.10 degrees west along the Equator from the Greenwich line, then climbs 69.22 degrees north, to the town of Ilulissat in Greenland. Then a band 10 degrees wide narrows on its way north, from 1,113 to 396 kilometres."
+  ></canvas>
+  <StepControls steps={STEPS} otherSentences={[sentenceFor({ lat: -10.01, lng: -120.01 })]}>
+    <p class="text-base text-ink-soft" id="crs-two-angles-moves">Drag the dot to any spot, or move it with these:</p>
+    <div class="mt-2 grid max-w-sm grid-cols-4 gap-2" data-part="moves" role="group" aria-labelledby="crs-two-angles-moves">
+      {MOVES.map(({ part, words }) => <button class="control px-1" type="button" data-part={part}>{words}</button>)}
+    </div>
+  </StepControls>
+</crs-two-angles>
+
+<script>
+  import { TwoAngles } from './two-angles';
+  customElements.define('crs-two-angles', TwoAngles);
+</script>

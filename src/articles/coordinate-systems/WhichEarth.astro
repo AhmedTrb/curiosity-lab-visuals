@@ -1,0 +1,35 @@
+---
+import StepControls from './StepControls.astro';
+import { ANSWERS, STEPS } from './which-earth-steps';
+
+const READINGS = [
+  { part: 'today', words: 'WGS 84', code: 'EPSG:4326' },
+  { part: 'old', words: '1927', code: 'EPSG:4194' },
+];
+---
+
+<crs-which-earth class="block font-ui">
+  <canvas
+    class="mx-auto block aspect-square max-h-[70svh] w-full touch-pan-y sm:aspect-4/3"
+    role="img"
+    aria-label="A town map with a pin at 69.2198, −51.0986. The 1927 model of the Earth slides off the one that GPS uses, and the pin for the same numbers moves 248 metres to the south-east, into the water. Then a label is tied to the numbers. It says EPSG:4326: the Earth model is WGS 84, zero is where the Equator meets the Greenwich line, the unit is degrees, and nothing has been flattened."
+  ></canvas>
+  <StepControls steps={STEPS} otherSentences={Object.values(ANSWERS)}>
+    <p class="text-base text-ink-soft" id="crs-which-earth-readings">Keep the numbers, and change the label:</p>
+    <div class="mt-2 grid max-w-sm grid-cols-2 gap-2" role="group" aria-labelledby="crs-which-earth-readings">
+      {
+        READINGS.map(({ part, words, code }) => (
+          <button class="control px-2 py-1 leading-tight" type="button" data-part={part} aria-pressed="false">
+            <span class="block font-semibold">{words}</span>
+            <span class="block">{code}</span>
+          </button>
+        ))
+      }
+    </div>
+  </StepControls>
+</crs-which-earth>
+
+<script>
+  import { WhichEarth } from './which-earth';
+  customElements.define('crs-which-earth', WhichEarth);
+</script>

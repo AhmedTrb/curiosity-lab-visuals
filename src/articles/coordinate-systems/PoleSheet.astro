@@ -1,0 +1,28 @@
+---
+/** Idea 5: a flat sheet on the North Pole, and the top of the Earth flattened onto it. */
+import StepControls from './StepControls.astro';
+import { STEPS, TURNED } from './pole-sheet-steps';
+---
+
+<crs-pole-sheet class="block font-ui">
+  <canvas
+    class="mx-auto block aspect-square max-h-[70svh] w-full touch-pan-y sm:aspect-4/3"
+    role="img"
+    aria-label="The Earth seen from above the North Pole. A flat sheet lands on the pole, and the top of the Earth is flattened onto it. Then the map grows until it reaches the Equator."
+  ></canvas>
+  <StepControls steps={STEPS} otherSentences={[TURNED]}>
+    <label class="block max-w-md text-base">
+      <span class="flex justify-between gap-4">
+        <span>Turn the map</span>
+        <span class="text-ink-soft tabular-nums" data-text="down">45° W points down</span>
+      </span>
+      <input class="slider" data-part="turn" type="range" min="-180" max="180" step="1" value="-45" />
+    </label>
+  </StepControls>
+</crs-pole-sheet>
+
+<script>
+  import { PoleSheet } from './pole-sheet';
+
+  customElements.define('crs-pole-sheet', PoleSheet);
+</script>

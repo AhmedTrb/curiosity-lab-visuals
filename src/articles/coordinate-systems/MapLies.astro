@@ -1,0 +1,32 @@
+---
+/** Greenland slides over a web map and shrinks, and the map curls up into a globe. */
+import StepControls from './StepControls.astro';
+import { describeSize, NORTHMOST, SOUTHMOST, STEPS } from './map-lies-steps';
+
+const laterSentences = [describeSize(true, 1), describeSize(false, 1), describeSize(false, 8.8)];
+---
+
+<crs-map-lies class="block font-ui">
+  <canvas
+    class="mx-auto block aspect-square max-h-[70svh] w-full touch-pan-y sm:aspect-4/3"
+    role="img"
+    aria-label="A web map with a huge Greenland and a small Algeria. Greenland slides down to Algeria and shrinks to about the same size. Then the map curls up into a globe."
+  ></canvas>
+  <StepControls steps={STEPS} otherSentences={laterSentences}>
+    <p class="text-base text-ink-soft" id="crs-drag-label">Drag Greenland, or tap a new spot for it. Then try it on the map:</p>
+    <div class="mt-2 flex flex-wrap gap-2" role="group" aria-labelledby="crs-drag-label">
+      <button class="control" type="button" data-shape="globe" aria-pressed="true">Globe</button>
+      <button class="control" type="button" data-shape="map" aria-pressed="false">Web map</button>
+    </div>
+    <label class="mt-3 block text-base">
+      Move Greenland south or north
+      <input class="slider block" type="range" min={SOUTHMOST} max={NORTHMOST} step="1" value={NORTHMOST} data-part="north-south" />
+    </label>
+  </StepControls>
+</crs-map-lies>
+
+<script>
+  import { MapLies } from './map-lies';
+
+  customElements.define('crs-map-lies', MapLies);
+</script>

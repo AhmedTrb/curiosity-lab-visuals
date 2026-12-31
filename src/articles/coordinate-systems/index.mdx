@@ -1,0 +1,200 @@
+---
+question: Why can't satellites use one map of the Earth?
+summary: What latitude and longitude, WGS 84, UTM, Web Mercator and those EPSG numbers mean, and which one to use.
+date: 2026-12-30
+topics: [Geography, Space]
+---
+
+import Figure from '../../components/Figure.astro';
+import Maths from '../../components/Maths.astro';
+import MapLies from './MapLies.astro';
+import OneStrip from './OneStrip.astro';
+import PickOne from './PickOne.astro';
+import PoleSheet from './PoleSheet.astro';
+import TwoAngles from './TwoAngles.astro';
+import UnrollEarth from './UnrollEarth.astro';
+import WhichEarth from './WhichEarth.astro';
+
+Download a satellite photo of a glacier and a chart of the sea ice beside it, and they arrive on two different maps. Open either one in your browser, and you're looking at a third. Why not just pick one?
+
+Start with the map you know best, and keep an eye on Greenland.
+
+<Figure caption="The coastlines are real but coarse, so areas are a few percent off the official figures.">
+  <MapLies />
+</Figure>
+
+## Two angles name any spot
+
+So go back to the ball. We'll follow one real town: Ilulissat, on Greenland's west coast.
+
+<Figure caption="Drawn as a perfect ball, but the kilometres are for the real, slightly squashed Earth.">
+  <TwoAngles />
+</Figure>
+
+On your phone, that town is `69.2198, −51.0986`: latitude, then longitude. A minus sign means south or west.
+
+Watch the order, though: [GeoJSON](https://www.rfc-editor.org/rfc/rfc7946.txt), a common format for map data, wants longitude first. Swap the two, and Ilulissat lands in the southern Indian Ocean.
+
+Shrinking degrees also wreck distances. [That's its own story](/articles/distance-on-earth/).
+
+## The numbers need a label
+
+Two numbers, one spot. What could go wrong? Watch the pin.
+
+<Figure caption="The town is made up, and the gap between the two Earths is drawn far too big. The 248 m and its direction are real, from Greenland's old Qornoq system.">
+  <WhichEarth />
+</Figure>
+
+The recipe on that tag is called a **coordinate reference system**, or CRS. WGS 84, short for World Geodetic System, is the model of the Earth inside it.
+
+And EPSG? That's the European Petroleum Survey Group. Oil companies [started a shared list of these recipes in 1985](https://en.wikipedia.org/wiki/EPSG_Geodetic_Parameter_Dataset), and the name stuck. Most codes are just catalogue numbers.
+
+One trap: changing a file's label doesn't convert the numbers inside it.
+
+<Maths title="The maths: how does the pin move 248 m?">
+
+Both models are slightly squashed balls, but their middles are in different places. So turn the two angles into three distances from the middle of the old model, add the gap, and turn the result back into angles.
+
+Four symbols: $\varphi$ (say "fie") is the latitude, and $\lambda$ (say "lambda") is the longitude. $\nu$ (say "new") is nearly the Earth's radius, adjusted for the squash at that latitude: here, 6,397,212 m. And $e^2$ says how squashed the model is: 0.00672 for the 1927 one.
+
+$$
+\begin{aligned}
+X &= \nu \cos\varphi \cos\lambda \\
+Y &= \nu \cos\varphi \sin\lambda \\
+Z &= (1 - e^2)\,\nu \sin\varphi
+\end{aligned}
+$$
+
+$X$ and $Y$ say how far you are from the Earth's axis, and in which direction. $Z$ says how far you are above the level of the Equator. For Ilulissat's numbers on the 1927 model:
+
+| | On the 1927 model | Add | On WGS 84 |
+| --- | --- | --- | --- |
+| $X$ | 1,425,286&nbsp;m | 164&nbsp;m | 1,425,450&nbsp;m |
+| $Y$ | −1,766,287&nbsp;m | 138&nbsp;m | −1,766,149&nbsp;m |
+| $Z$ | 5,940,854&nbsp;m | −189&nbsp;m | 5,940,665&nbsp;m |
+
+Turned back into angles, that's 69.2187, −51.0932: about 247 m to the south-east. This plain shift is [EPSG:1797](https://apps.epsg.org/api/v1/Transformation/1797/). The scene uses the newer [EPSG:1798](https://apps.epsg.org/api/v1/Transformation/1798/), which also turns and shrinks the model a tiny bit, and gives 248 m.
+
+</Maths>
+
+## Flatten it, and something has to give
+
+Now for the hard part: your screen is flat.
+
+<Figure caption="Drawn on a perfect ball. Each square is 20,000 km², and counting them gives very nearly the true area: 1 to 3% off.">
+  <UnrollEarth />
+</Figure>
+
+A recipe for flattening the Earth is a **projection**. The one that keeps shapes is **Web Mercator**, EPSG:3857. The one that keeps sizes is an **equal-area** projection, EPSG:6933. A clever third one that does both? [It can't exist](https://pubs.usgs.gov/pp/1395/report.pdf).
+
+How far does unrolling pull a place sideways? It depends only on the latitude, $\varphi$ (say "fie"):
+
+$$
+\text{sideways stretch} = \frac{1}{\cos\varphi}
+$$
+
+$\cos\varphi$ is the length of the circle round the Earth at that latitude, compared with the Equator. Dividing by it pulls the circle out to full length. At Ilulissat that's 1 / cos 69.22°, or about 2.8. Web Mercator then stretches 2.8 times upwards too, so the town is drawn about 8 times too big.
+
+<Maths title="The maths: stretch up, or press down?">
+
+Both maps put longitude straight across. They only differ in $y$, the height above the Equator on the map. $R$ is the Earth's radius, about 6,371 km.
+
+**Web Mercator** has to stretch upwards by $1/\cos\varphi$ at every latitude on the way. Add up all those little stretches, and you get
+
+$$
+y = R \ln \tan\!\left(45^\circ + \frac{\varphi}{2}\right)
+$$
+
+$\ln$ is the natural logarithm, a button on most calculators. For Ilulissat, $y$ is about 10,807 km, though the real way there from the Equator is only about 7,700 km. At the pole, $y$ is infinite, so the map has to stop somewhere.
+
+The area grows by both stretches together: $2.82^2 \approx 7.9$ times. Greenland as a whole comes out at 16, because its north is stretched far more than Ilulissat.
+
+**Equal area** presses down by exactly as much as it pulls sideways:
+
+$$
+y = \frac{R \sin\varphi}{\cos 30^\circ}
+$$
+
+$\sin\varphi$ grows more and more slowly towards the pole, and that's the pressing. The $\cos 30^\circ$ makes shapes right at 30° north and south, instead of at the Equator. Ilulissat ends up 2.44 times too wide and 0.41 times as tall. Multiply them, and you get 1: the right size.
+
+</Maths>
+
+## So flatten less at once
+
+What if you didn't flatten the whole Earth in one go?
+
+<Figure caption="The photo is made up, and its pixels are drawn huge. The refilling is real: each new square copies the nearest old one.">
+  <OneStrip />
+</Figure>
+
+These strips are called **UTM**, for Universal Transverse Mercator. This time the code isn't random. In EPSG:32622, 326 means "WGS 84, northern half", and 22 is the strip.
+
+Want yours? Add 180 to your longitude, divide by 6, drop the decimals and add 1.
+
+<Maths title="The maths: where is Ilulissat in its strip?">
+
+First the strip number, counting eastwards from 180° in strips 6° wide:
+
+$$
+\frac{-51.0986 + 180}{6} = 21.48
+$$
+
+Drop the decimals and add 1: strip 22. (A few strips around Norway and Svalbard [have other widths](https://en.wikipedia.org/wiki/Universal_Transverse_Mercator_coordinate_system).)
+
+Its middle line is at $22 \times 6 - 183 = -51$, so 51° west. The town is 3,904 m west of that line on the grid, and the line is called 500,000 m:
+
+$$
+500{,}000 - 3{,}904 = 496{,}096 \text{ m east}
+$$
+
+The other number is the distance from the Equator: 7,678,874 m north.
+
+One neat trick is hidden in there. The middle line is drawn at 0.9996 of its true length. That makes lengths exactly right on two lines, [about 180 km either side](https://pubs.usgs.gov/pp/1395/report.pdf), and shares the error between the middle and the edges.
+
+</Maths>
+
+## The pole needs its own sheet
+
+One place is still missing, and it's where the sea ice lives.
+
+<Figure caption="The sea ice is drawn by eye, not measured. The sheet is drawn touching the pole, but the real map is exact at 70° north.">
+  <PoleSheet />
+</Figure>
+
+This is a **polar stereographic** projection. Why 70°? Because [the edge of the ice is around there](https://nsidc.org/data/user-resources/help-center/guide-nsidcs-polar-stereographic-projection). Antarctica has a sheet of its own, EPSG:3031.
+
+<Maths title="The maths: how far from the pole?">
+
+On the sheet, a place at latitude $\varphi$ is this far from the pole:
+
+$$
+d = 2Rk \tan\!\left(45^\circ - \frac{\varphi}{2}\right)
+$$
+
+$R$ is the Earth's radius, 6,371 km. The angle in the brackets is half of the way down from the pole. Its $\tan$ grows faster and faster as you go south, and that's the swelling. $k = 0.97$ shrinks everything a little, so that lengths are right at 70° north instead of at the pole.
+
+For Ilulissat, $d \approx 2{,}266$ km. The real way over the ground is about 2,320 km. The exact formula for the squashed Earth puts it at 2,275 km on the map.
+
+</Maths>
+
+## So which one do you use?
+
+Try a few countries, and see which map treats each one worst.
+
+<Figure wide caption="“Degrees” means drawing latitude and longitude as if they were squares. All five cards share one scale, but it changes from country to country.">
+  <PickOne />
+</Figure>
+
+Usually, somebody has already chosen for you:
+
+| Satellite data | Arrives in |
+| --- | --- |
+| [Sentinel-2](https://sentiwiki.copernicus.eu/web/s2-products) and [Landsat](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-landsat-archives-landsat-8-9-operational-land-imager-and) photos | UTM (Landsat uses a polar sheet for Antarctica) |
+| [Sentinel-1 radar](https://sentiwiki.copernicus.eu/web/s1-processing) (GRD files) | No map yet: you choose |
+| [MODIS land](https://modis-land.gsfc.nasa.gov/MODLAND_grid.html) | Mostly another equal-area map, called sinusoidal |
+| [NSIDC sea ice](https://nsidc.org/data/user-resources/help-center/guide-nsidcs-polar-stereographic-projection) | Polar sheet |
+| The web map you see it on | Web Mercator |
+
+So, why not one map? Because you can't flatten a ball without stretching something, and each map chooses what to spoil: web maps ruin sizes, equal-area maps ruin shapes, and strips and polar sheets are only good close to home. The EPSG code is the label that tells you which one your numbers belong to.
+
+What no code can do is undo the stretching. And every time a photo moves to another map, its pixels have to be refilled, so convert it as few times as you can.

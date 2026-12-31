@@ -1,0 +1,26 @@
+---
+/** The globe is unrolled into a flat map, which then keeps either the right shape or the right size. */
+import StepControls from './StepControls.astro';
+import { KEPT_SENTENCES, STEPS } from './unroll-earth-steps';
+---
+
+<crs-unroll-earth class="block font-ui">
+  <canvas
+    class="mx-auto block aspect-square max-h-[70svh] w-full sm:aspect-4/3"
+    role="img"
+    aria-label="The Earth is pulled into a barrel, cut open and unrolled. Then the flat map is stretched up into a square web map, or pressed down into an equal-area map. The sentence below describes each step."
+  ></canvas>
+  <StepControls steps={STEPS} otherSentences={Object.values(KEPT_SENTENCES)}>
+    <p class="text-base text-ink-soft" id="crs-keep-label">You can only keep one:</p>
+    <div class="mt-2 flex flex-wrap gap-2" role="group" aria-labelledby="crs-keep-label">
+      <button class="control px-3 sm:px-4" type="button" data-kept="shape" aria-pressed="false">The right shape</button>
+      <button class="control px-3 sm:px-4" type="button" data-kept="size" aria-pressed="false">The right size</button>
+    </div>
+  </StepControls>
+</crs-unroll-earth>
+
+<script>
+  import { UnrollEarth } from './unroll-earth';
+
+  customElements.define('crs-unroll-earth', UnrollEarth);
+</script>

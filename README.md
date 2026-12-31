@@ -52,6 +52,14 @@ Measure the same trip on a flat grid, a sphere and a slightly squashed sphere, a
 
 `flatKm` ignores the 180° meridian on purpose, because the article shows that mistake.
 
+### Why can't satellites use one map of the Earth?
+
+`/articles/coordinate-systems/`
+
+What latitude and longitude, WGS 84, UTM, Web Mercator and those EPSG numbers mean, and which one to use.
+
+The code is in [`src/articles/coordinate-systems/`](src/articles/coordinate-systems/).
+
 ### HOW?
 
 `/`
