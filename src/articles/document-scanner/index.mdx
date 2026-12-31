@@ -9,6 +9,9 @@ import Figure from '../../components/Figure.astro';
 import Maths from '../../components/Maths.astro';
 import CleanUp from './CleanUp.astro';
 import CornerCrossing from './CornerCrossing.astro';
+import CornerFinder from './CornerFinder.astro';
+import CornerSum from './CornerSum.astro';
+import CornerWindow from './CornerWindow.astro';
 import EdgeFinder from './EdgeFinder.astro';
 import EightEquations from './EightEquations.astro';
 import Flatten from './Flatten.astro';
@@ -16,9 +19,10 @@ import LineVotes from './LineVotes.astro';
 import LongestRun from './LongestRun.astro';
 import PagePicker from './PagePicker.astro';
 import ScanHook from './ScanHook.astro';
+import ScanStyles from './ScanStyles.astro';
 import SobelSum from './SobelSum.astro';
+import TwoMethods from './TwoMethods.astro';
 import TwoNumbers from './TwoNumbers.astro';
-import YourTurn from './YourTurn.astro';
 
 You snap a crooked receipt, and your phone hands back a flat, white page. Nobody told it where the paper was. Press **Scan it** and watch.
 
@@ -68,9 +72,73 @@ Then the edges are tidied. Across each edge, only the strongest pixel stays, whi
 
 </Maths>
 
-## Let the edges vote
+## Just look for corners?
 
-A page has something letters don't: long, straight sides. So let every edge dot vote for all the lines that could pass through it. Try a few dots along one side of the page first.
+A page has four corners. Find those, and you're done. But what does a corner look like to a computer? Slide a small window around and see what changes.
+
+<Figure wide caption="Drag the window, or pick a place. The bars are measured from this drawing: how much of the view changes when the window slides a little.">
+  <CornerWindow />
+</Figure>
+
+That test is called the **Harris corner detector**. Now let the window visit every pixel of the photo.
+
+<Figure wide caption="Real results for this photo. In the corner map, faint corners and edges are made brighter so you can see them.">
+  <CornerFinder />
+</Figure>
+
+So letters are full of corners too, and they're often stronger than the page's own. What gives the page away is what happens next to a corner: its edges run on, long and straight. Then the corners that are left are joined in fours, and each set is scored by how much real edge lies under its outline.
+
+<Maths title="The maths: how do you measure a corner?">
+
+Slide the window by $u$ across and $v$ down. At each pixel $(x, y)$ in it, compare the brightness $I$ before and after, square the difference, and add everything up:
+
+$$
+\begin{aligned}
+E(u, v) = \sum_{x, y} w(x, y) \, \bigl[ & I(x + u, y + v) \\
+& - I(x, y) \bigr]^2
+\end{aligned}
+$$
+
+The weight $w$ makes pixels in the middle of the window count most. At a corner, $E$ is large whichever way you slide.
+
+Trying every slide would take forever. But for a small one, the slopes already tell you how the brightness will change. Call them $I_x$ across and $I_y$ down. They're what the Sobel grids measured:
+
+$$
+I(x + u, y + v) \approx I(x, y) + u I_x + v I_y
+$$
+
+Put that into the first formula, and $I(x, y)$ cancels out. What's left depends on just one small grid of numbers, $M$:
+
+$$
+E(u, v) \approx \begin{bmatrix} u & v \end{bmatrix} M \begin{bmatrix} u \\ v \end{bmatrix}
+$$
+
+$$
+M = \sum_{x, y} w(x, y) \begin{bmatrix} I_x^2 & I_x I_y \\ I_x I_y & I_y^2 \end{bmatrix}
+$$
+
+Two numbers sum up $M$, called its eigenvalues. $\lambda_1$ (say "lambda one") is the change in the direction where most changes, and $\lambda_2$ the change where least does. On bare paper both are small. On a side only $\lambda_1$ is big. At a corner both are.
+
+Harris found a score that needs neither of them worked out, because the determinant of $M$ is their product and the trace is their sum:
+
+$$
+\begin{aligned}
+R &= \det M - k (\operatorname{trace} M)^2 \\
+&= \lambda_1 \lambda_2 - k (\lambda_1 + \lambda_2)^2
+\end{aligned}
+$$
+
+With $k = 0.04$, $R$ is large at a corner, below zero on an edge, and near zero on bare paper. Here it is with real numbers from this photo, as averages per pixel:
+
+<CornerSum />
+
+This follows [OpenCV's guide to Harris corners](https://docs.opencv.org/3.0-beta/doc/py_tutorials/py_feature2d/py_features_harris/py_features_harris.html). The long-edge test and the scoring are this article's own additions.
+
+</Maths>
+
+## Or let the edges vote
+
+There's another way to use those long, straight sides, and it never looks for a corner at all. Let every edge dot vote for all the lines that could pass through it. Try a few dots along one side of the page first.
 
 <Figure wide caption="Each dot votes for one line per degree, and only every sixth is drawn. These are the real votes for this photo. The scanner's own count is stricter, as the maths below shows.">
   <LineVotes />
@@ -148,6 +216,16 @@ When two lines run the same way, the bottom of the fraction is zero: they never 
 
 </Maths>
 
+## Lines or corners?
+
+Both ways end with four corners. So which one is better? Here they are on the same photo. Then put a thumb over a corner.
+
+<Figure wide caption="Both methods really run on your device, on the same small copy of the photo.">
+  <TwoMethods />
+</Figure>
+
+Neither wins everywhere. On a checked tablecloth or a wooden table, the corners of the page get lost among all the others, and lines do better. But when something covers part of a side, corners often still find the page where lines miss it. The scan above starts with the lines. You can switch it to the corners here.
+
 ## Undo the tilt
 
 With four corners, it's tempting to just pull them into a rectangle. Try **Stretch** first, and watch the squares.
@@ -217,14 +295,16 @@ Here "paper" is the colour really on the page, ink included.
 
 ## Now make the PDF
 
-The last step is the easy one. A PDF can hold a JPEG as it is, so the clean page just goes inside.
+Scanning apps let you pick a style first. All three come from steps you've already seen, and black and white finally works: one cut-off failed on the photo, but it's enough once the light is gone.
 
-<Figure wide caption="Tap a step to see what it added. The PDF is made again from the full-size photo.">
-  <YourTurn fixHref="#pick-the-page" />
+<Figure wide caption="Pick a style, then slide to adjust it. The PDF is made again from the full-size photo, with the style and strength you see here.">
+  <ScanStyles fixHref="#pick-the-page" />
 </Figure>
+
+A PDF can hold a JPEG as it is, so the page you chose just goes inside.
 
 ## What to tell a friend
 
-Your phone looks for edges, lets them vote for straight lines, and picks the four-sided shape with real edge all the way round. The four corners tell it how to undo the tilt. Then it divides out the light, and what's left is a clean page.
+Your phone looks for edges. Then it either lets them vote for straight lines or looks for corners with long edges, and picks the four-sided shape with real edge all the way round. The four corners tell it how to undo the tilt. Then it divides out the light, and what's left is a clean page.
 
 That's the classic method, and it has limits: a white page on a white table can fool it, and a curled page stays curled. Newer iPhones find the page with [a program that learned from many example documents](https://developer.apple.com/videos/play/wwdc2021/10041/) instead.

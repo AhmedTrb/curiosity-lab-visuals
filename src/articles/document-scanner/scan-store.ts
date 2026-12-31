@@ -1,4 +1,5 @@
 import { PhotoProblem, readPhoto } from './open-photo';
+import type { Look } from './page-styles';
 import { buildPdf } from './pdf';
 import { keepShape } from './quads';
 import type { Reply, Request } from './scan.worker';
@@ -190,14 +191,14 @@ async function toJpeg({ width, height, data }: Pixels): Promise<Uint8Array> {
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-/** The clean page as a PDF, from the full photo. Rejects with a message for the reader. */
-export async function makePdf(): Promise<Blob> {
+/** The page in the chosen style as a PDF, from the full photo. Rejects with a message for the reader. */
+export async function makePdf(look: Look): Promise<Blob> {
   const { corners } = current;
   if (!corners) throw new Error("The scan isn't ready yet. Try again in a moment.");
   const ticket = ++tickets;
   const page = await new Promise<Pixels>((resolve, reject) => {
     waiting.set(ticket, { resolve, reject });
-    send({ kind: 'full page', ticket, corners });
+    send({ kind: 'full page', ticket, corners, look });
   });
   return new Blob([buildPdf(await toJpeg(page), page.width, page.height)], { type: 'application/pdf' });
 }

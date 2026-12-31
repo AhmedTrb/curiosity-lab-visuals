@@ -1,0 +1,42 @@
+---
+const PLACES = [
+  ['paper', 'Bare paper'],
+  ['side', 'A side'],
+  ['corner', 'A corner'],
+];
+const BARS = [
+  ['across', 'Slide across'],
+  ['down', 'Slide down'],
+];
+---
+
+<corner-window class="block font-ui">
+  <div class="grid gap-x-10 gap-y-5 md:grid-cols-[minmax(0,1fr)_20rem] md:items-center">
+    <canvas
+      class="block h-72 w-full cursor-pointer touch-pan-y focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink sm:h-96"
+      role="application"
+      tabindex="0"
+      aria-label="The corner of a page on a table, with a small window over it. Arrow keys move the window."></canvas>
+    <div>
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Where to put the window">
+        {PLACES.map(([place, name]) => (
+          <button class="control max-sm:px-3" type="button" data-place={place} aria-pressed="false">{name}</button>
+        ))}
+      </div>
+      <p class="mt-5 text-base text-ink-soft">How much the view changes</p>
+      {BARS.map(([bar, name]) => (
+        <div class="mt-2 grid grid-cols-[6.5rem_1fr] items-center gap-3 text-base">
+          <span>{name}</span>
+          <span class="block h-3 bg-sea"><span class="block h-3 bg-flat" data-bar={bar} style="width: 0"></span></span>
+        </div>
+      ))}
+      <p class="mt-5 min-h-24 text-lg leading-snug" data-text="words" aria-live="polite"></p>
+    </div>
+  </div>
+</corner-window>
+
+<script>
+  import { CornerWindow } from './corner-window';
+
+  customElements.define('corner-window', CornerWindow);
+</script>

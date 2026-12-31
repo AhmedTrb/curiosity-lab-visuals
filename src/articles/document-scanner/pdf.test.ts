@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { buildPdf } from './pdf';
+import { buildPdf, fileName } from './pdf';
 
 const JPEG = Uint8Array.from({ length: 300 }, (_, i) => (i * 7) % 256);
 const pdf = buildPdf(JPEG, 1000, 2000);
@@ -27,4 +27,8 @@ test('its table of contents points at every object', () => {
 
 test('the page keeps the picture\'s proportions, as tall as A4', () => {
   expect(text).toContain('/MediaBox [0 0 420.94 841.89]');
+});
+
+test('names the file after the local date and time', () => {
+  expect(fileName(new Date(2026, 11, 8, 9, 5))).toBe('scan-2026-12-08-0905.pdf');
 });

@@ -1,0 +1,54 @@
+---
+import PhotoPicker from './PhotoPicker.astro';
+
+/** `fixHref` points to the step where the reader can drag the page's corners. */
+interface Props {
+  fixHref?: string;
+}
+
+const { fixHref } = Astro.props;
+const STYLES = [
+  ['original', 'Original'],
+  ['bw', 'B&W'],
+  ['enhanced', 'Enhanced'],
+];
+---
+
+<scan-styles class="group block font-ui" data-photo-drop>
+  <div class="grid gap-x-10 gap-y-5 md:grid-cols-[minmax(0,1fr)_21rem]">
+    <canvas
+      class="block aspect-3/4 w-full outline-3 outline-offset-4 outline-transparent outline-dashed group-data-dropping:outline-touch sm:aspect-auto sm:h-[clamp(26rem,80svh,44rem)]"
+      role="img"
+      aria-label="The scanned page in the chosen style"></canvas>
+    <div class="flex flex-col">
+      <div class="grid grid-cols-3 gap-2" role="group" aria-label="Style of the scan">
+        {STYLES.map(([style, name]) => (
+          <button class="control px-1" type="button" data-style={style} aria-pressed={style === 'enhanced' ? 'true' : 'false'}>{name}</button>
+        ))}
+      </div>
+      {/* Hidden for the original, but it keeps its place so that switching moves nothing. */}
+      <label class="mt-5 block text-base text-ink-soft" data-part="amount">
+        <span data-text="before"></span> <span class="font-semibold text-ink tabular-nums" data-text="amount"></span>
+        <span data-text="after"></span>
+        <input class="slider" type="range" min="0" max="150" step="1" value="100" data-slider="amount" />
+      </label>
+      <p class="mt-3 min-h-28 text-lg leading-snug md:mb-auto" data-text="words" aria-live="polite"></p>
+      <button
+        class="control mt-3 bg-touch font-semibold text-paper hover:bg-ink aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:bg-touch"
+        type="button"
+        aria-disabled="true"
+        data-part="download"
+      >
+        Download PDF
+      </button>
+      <p class="mt-2 mb-4 min-h-12 text-base wrap-anywhere text-ink-soft" role="status" data-text="download"></p>
+      <PhotoPicker fixHref={fixHref} />
+    </div>
+  </div>
+</scan-styles>
+
+<script>
+  import { ScanStyles } from './scan-styles';
+
+  customElements.define('scan-styles', ScanStyles);
+</script>

@@ -7,6 +7,7 @@ vi.mock('./open-photo', async (original) => ({ ...(await original<typeof import(
 
 const picture = (): Pixels => ({ width: 100, height: 140, data: new Uint8ClampedArray(100 * 140 * 4) });
 const CORNERS: Quad = [{ x: 10, y: 10 }, { x: 90, y: 10 }, { x: 90, y: 130 }, { x: 10, y: 130 }];
+const LOOK = { style: 'bw', amount: 180 } as const;
 const FILE = { name: 'a.jpg', type: 'image/jpeg', size: 10 } as File;
 const finding = { small: picture() } as Finding;
 
@@ -153,10 +154,11 @@ describe('the scan', () => {
 
   test('a PDF needs a scan, and a failure is passed on', async () => {
     const store = await freshStore();
-    await expect(store.makePdf()).rejects.toThrow(/ready/);
+    await expect(store.makePdf(LOOK)).rejects.toThrow(/ready/);
     store.subscribe(() => {});
     finish(last());
-    const pdf = store.makePdf();
+    const pdf = store.makePdf(LOOK);
+    expect(last()).toMatchObject({ kind: 'full page', corners: CORNERS, look: LOOK });
     answer({ kind: 'failed', request: 'full page', number: 1 });
     await expect(pdf).rejects.toThrow(/PDF/);
   });

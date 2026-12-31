@@ -1,0 +1,36 @@
+---
+const METHODS = [
+  ['lines', 'Lines', 'Hough'],
+  ['corners', 'Corners', 'Harris'],
+];
+---
+
+<two-methods class="block font-ui">
+  <canvas
+    class="block h-[62vw] w-full sm:h-[clamp(20rem,64svh,36rem)]"
+    role="img"
+    aria-label="The same photo twice. On the left the page is found with lines, and on the right with corners."></canvas>
+  <div class="mt-4 grid grid-cols-2 gap-4 text-center" aria-live="polite">
+    {METHODS.map(([method, name, inventor]) => (
+      <div>
+        <p class="text-lg font-semibold">{name} <span class="font-normal text-ink-soft">({inventor})</span></p>
+        <p class="min-h-14 text-base text-ink-soft sm:min-h-7" data-text={`${method}-found`}></p>
+      </div>
+    ))}
+  </div>
+  <div class="mt-3 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+    <button class="control" type="button" data-part="cover" aria-pressed="false" disabled>Cover a corner</button>
+    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Which corners the rest of the page uses">
+      <span class="text-base">Go on with</span>
+      {METHODS.map(([method, name]) => (
+        <button class="control" type="button" data-use={method} aria-pressed="false" disabled>{name}</button>
+      ))}
+    </div>
+  </div>
+</two-methods>
+
+<script>
+  import { TwoMethods } from './two-methods';
+
+  customElements.define('two-methods', TwoMethods);
+</script>

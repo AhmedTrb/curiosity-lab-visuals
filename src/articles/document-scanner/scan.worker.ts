@@ -1,6 +1,7 @@
 import { cleanUp } from './clean';
 import { shrink } from './edges';
 import { flattenPage, moveToCopy } from './homography';
+import { applyLook, type Look } from './page-styles';
 import { findPage, wholePicture } from './quads';
 import { takeExamplePhoto } from './sample-photo';
 import type { CleanPage, Finding, FlatPage, Pixels, Quad } from './types';
@@ -10,7 +11,7 @@ export type Request =
   | { readonly kind: 'example'; readonly id: number; readonly turn: number }
   | { readonly kind: 'photo'; readonly id: number; readonly turn: number; readonly photo: Pixels }
   | { readonly kind: 'corners'; readonly id: number; readonly turn: number; readonly corners: Quad }
-  | { readonly kind: 'full page'; readonly ticket: number; readonly corners: Quad };
+  | { readonly kind: 'full page'; readonly ticket: number; readonly corners: Quad; readonly look: Look };
 
 export type Reply =
   | { readonly kind: 'opened'; readonly id: number }
@@ -60,7 +61,8 @@ function answer(request: Request): void {
     case 'full page': {
       if (!current) throw new Error('There is no photo yet.');
       const { photo, small } = current;
-      const { page } = cleanUp(flattenPage(photo, moveToCopy(request.corners, small, photo), FULL).page);
+      const flat = flattenPage(photo, moveToCopy(request.corners, small, photo), FULL).page;
+      const page = applyLook(flat, request.look.style === 'original' ? flat : cleanUp(flat).page, request.look);
       return reply({ kind: 'full page', ticket: request.ticket, page }, [page.data.buffer]);
     }
   }

@@ -68,9 +68,3 @@ export function describeStage(id: StageId, scan: Shown): string {
       return 'The light is divided out. Paper is white again, and the ink stands out.';
   }
 }
-
-export function fileName(now: Date): string {
-  const two = (value: number): string => String(value).padStart(2, '0');
-  const day = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
-  return `scan-${day}-${two(now.getHours())}${two(now.getMinutes())}.pdf`;
-}

@@ -1,3 +1,10 @@
+/** Named after the local date and time. */
+export function fileName(now: Date): string {
+  const two = (value: number): string => String(value).padStart(2, '0');
+  const day = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  return `scan-${day}-${two(now.getHours())}${two(now.getMinutes())}.pdf`;
+}
+
 /** The long side of an A4 page, in points of 1/72 inch. */
 const A4_LONG = 841.89;
 

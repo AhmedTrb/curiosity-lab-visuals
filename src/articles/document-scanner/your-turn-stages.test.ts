@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { rectangle } from './homography';
-import { countDots, describeStage, fileName, STAGES, type Shown } from './your-turn-stages';
+import { countDots, describeStage, STAGES, type Shown } from './your-turn-stages';
 import type { Finding, Pixels } from './types';
 
 const picture = (width: number, height: number): Pixels => ({ width, height, data: new Uint8ClampedArray(width * height * 4) });
@@ -42,8 +42,4 @@ describe('describeStage', () => {
     expect(describeStage('flat', shown({ flat }))).toContain('1.78 times as tall as it is wide');
     expect(describeStage('flat', shown({ flat: { ...flat, ratio: 1.5 } }))).toContain('1.50 times as wide as it is tall');
   });
-});
-
-it('names the file after the local date and time', () => {
-  expect(fileName(new Date(2026, 11, 8, 9, 5))).toBe('scan-2026-12-08-0905.pdf');
 });

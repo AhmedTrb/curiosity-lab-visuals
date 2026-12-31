@@ -1,0 +1,37 @@
+---
+const STEPS = ['Corner map', 'Strongest corners', 'Long edges only', 'Score the sets'];
+const SETS = [0, 1, 2];
+---
+
+<corner-finder class="block font-ui">
+  <div class="grid gap-x-10 gap-y-5 md:grid-cols-[minmax(0,1fr)_20rem] md:items-center">
+    <canvas
+      class="block h-[max(18rem,min(125vw,58svh))] w-full sm:h-[clamp(22rem,74svh,40rem)]"
+      role="img"
+      aria-label="The photo, with the corners the scanner found"></canvas>
+    <div>
+      <div class="grid grid-cols-2 gap-2 md:grid-cols-1" role="group" aria-label="Steps from corners to a page">
+        {STEPS.map((name, step) => (
+          <button class="control px-3" type="button" data-step={step} aria-pressed={step === 0 ? 'true' : 'false'} disabled>{name}</button>
+        ))}
+      </div>
+      <p class="mt-5 min-h-32 text-lg leading-snug" data-text="words" aria-live="polite"></p>
+      {/* Both panels take the same place, so that switching moves nothing. */}
+      <div class="grid *:col-start-1 *:row-start-1">
+        <label class="invisible block text-base text-ink-soft" data-panel="count">
+          Keep the strongest <span class="inline-block w-9 text-center font-semibold text-ink tabular-nums" data-text="count"></span>
+          <input class="slider" data-slider="count" type="range" min="1" max="60" step="1" value="60" disabled />
+        </label>
+        <div class="invisible flex flex-wrap content-start gap-2" data-panel="sets" role="group" aria-label="Sets of four corners">
+          {SETS.map((set) => <button class="control px-3 tabular-nums" type="button" data-set={set} hidden></button>)}
+        </div>
+      </div>
+    </div>
+  </div>
+</corner-finder>
+
+<script>
+  import { CornerFinder } from './corner-finder';
+
+  customElements.define('corner-finder', CornerFinder);
+</script>
