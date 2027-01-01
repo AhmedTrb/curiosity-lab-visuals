@@ -32,11 +32,7 @@ export interface EarthView {
 /** A place on the canvas. `isNear` is false on the far side of a round Earth. */
 export interface Placed { readonly x: number; readonly y: number; readonly isNear: boolean }
 
-export interface Step {
-  readonly sentence: string;
-  /** Seconds the movement takes. The sentence then stays for at least 2 more. */
-  readonly seconds: number;
-}
+export type { Step } from '../../lib/step-scene';
 
 export type SystemName = 'degrees' | 'web' | 'strip' | 'equalArea' | 'polar';
 export interface System {

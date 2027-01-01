@@ -4,7 +4,7 @@ import { during, mix, placeOnCanvas, vecOnCanvas } from './earth-shape';
 import { drawEarth } from './earth-sheet';
 import type { Skin } from './earth-skin';
 import { ILULISSAT } from './facts';
-import { StepScene } from './step-scene';
+import { EarthScene } from './earth-scene';
 import type { EarthView } from './types';
 import { BUBBLE, drawBubble, drawOldModel, drawPin, drawRing, drawScaleBar, drawTag, faded, type Look } from './which-earth-drawing';
 import { afterShift, moveBetween, NEWER_SHIFT, slideInRadii } from './which-earth-shift';
@@ -29,7 +29,7 @@ const LABELS: Readonly<Record<Reading, { readonly code: string; readonly colour:
 };
 
 /** The same two numbers, read with two models of the Earth, are two places. At the end, the reader chooses the model. */
-export class WhichEarth extends StepScene {
+export class WhichEarth extends EarthScene {
   protected readonly steps = STEPS;
   #reading: Reading | undefined;
   /** 1 when the label is large, and 0 when it is small and the map can be seen. */

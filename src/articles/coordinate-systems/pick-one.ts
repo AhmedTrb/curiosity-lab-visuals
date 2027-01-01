@@ -6,7 +6,7 @@ import { middleOfStrip } from './flat-maps';
 import { JOBS } from './pick-one-jobs';
 import { cardsFor, fitScale, grow, shapesOf, sizeWords, stripCode, trueSize, type Card, type Shape } from './pick-one-shapes';
 import { FOCUS, REMARKS, SHOWN_AT_END, STEPS } from './pick-one-steps';
-import { StepScene } from './step-scene';
+import { EarthScene } from './earth-scene';
 import type { CountryName } from './types';
 
 const CHANGE_SECONDS = 1.8;
@@ -55,7 +55,7 @@ function trace(ctx: CanvasRenderingContext2D, outlines: readonly (readonly Spot[
 }
 
 /** One country in all five systems at the same scale. The markup is in PickOne.astro. */
-export class PickOne extends StepScene {
+export class PickOne extends EarthScene {
   protected readonly steps = STEPS;
   #choice: Choice | undefined;
   #scales = new Map<string, number>();

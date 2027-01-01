@@ -9,7 +9,7 @@ import { carry, clamp, WEB_EDGE } from './flat-maps';
 import { momentAt, timesOnWebMap, webMapSouth, type Moment } from './map-lies-moments';
 import { describeSize, NORTHMOST, SOUTHMOST, STEPS, labelForSize } from './map-lies-steps';
 import { listenForTouch } from './map-lies-touch';
-import { StepScene } from './step-scene';
+import { EarthScene } from './earth-scene';
 import type { EarthView, Place, Ring } from './types';
 import { faded } from './unroll-earth-marks';
 import { boundsOf, fitView, letterSize, mixViews } from './unroll-earth-views';
@@ -38,7 +38,7 @@ const shapeOf = (place: Place): readonly Ring[] => {
 };
 
 /** Greenland slides over a web map and shrinks. Then the map curls up into the globe that it was made from. */
-export class MapLies extends StepScene {
+export class MapLies extends EarthScene {
   protected readonly steps = STEPS;
   /** True once the reader has taken over. Until then, the story decides what is drawn. */
   #isTaken = false;

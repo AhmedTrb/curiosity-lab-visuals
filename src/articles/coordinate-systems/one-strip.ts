@@ -12,7 +12,7 @@ import { GRID_CELLS } from './one-strip-photo';
 import { drawPhoto, type PhotoMoment } from './one-strip-pixels';
 import { aboutStrip, STEPS } from './one-strip-steps';
 import { CLOSE_RADIUS, DRAWN_WIDTH, FLAT_STRIP, TOWN_AT_HOME, zoomAt } from './one-strip-zoom';
-import { StepScene } from './step-scene';
+import { EarthScene } from './earth-scene';
 import type { EarthView } from './types';
 
 const SKIN: Skin = { lit: { Greenland: 'touch' } };
@@ -47,7 +47,7 @@ const stripEdges = (middle: number) => [
   { lat: STRIP_LATS[0], lng: middle - 3 },
 ];
 
-export class OneStrip extends StepScene {
+export class OneStrip extends EarthScene {
   protected readonly steps = STEPS;
   /** Canvas pixels per unit of the drawing. */
   #unit = 1;

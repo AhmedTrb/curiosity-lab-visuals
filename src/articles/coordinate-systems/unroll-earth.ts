@@ -6,7 +6,7 @@ import { drawEarth } from './earth-sheet';
 import type { Skin } from './earth-skin';
 import { MIDDLES, SYSTEMS } from './facts';
 import { clamp } from './flat-maps';
-import { StepScene } from './step-scene';
+import { EarthScene } from './earth-scene';
 import type { EarthView, Place } from './types';
 import { EQUAL_AREA_TOP, flatShape, KM2_PER_SQUARE, SQUARE_SIDE, squaresIn } from './unroll-earth-areas';
 import { CAPTION_ROOM, viewAt } from './unroll-earth-camera';
@@ -27,7 +27,7 @@ const mixPlaces = (from: Place, to: Place, amount: number): Place => ({ lat: mix
 const thousands = (value: number) => value.toLocaleString('en-GB');
 
 /** The Earth becomes a barrel, a sheet, and then one of two maps: right shape or right size. */
-export class UnrollEarth extends StepScene {
+export class UnrollEarth extends EarthScene {
   protected readonly steps = STEPS;
   /** What the reader chose. Before that, the story decides what is drawn. */
   #kept: Kept | undefined;

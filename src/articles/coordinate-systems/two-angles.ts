@@ -4,7 +4,7 @@ import { during, mix, placeAt, placeOnCanvas } from './earth-shape';
 import { drawEarth } from './earth-sheet';
 import type { Skin } from './earth-skin';
 import { ILULISSAT } from './facts';
-import { StepScene } from './step-scene';
+import { EarthScene } from './earth-scene';
 import { drawAngles, drawBand, drawNumbers, drawTown, drawZeroLines, drawZeroNames, faded, type Look } from './two-angles-drawing';
 import { ANGLES_VIEW, bandView, type Camera, type Facing, follow, mixCamera, moved, sentenceFor, viewOf, wholeView } from './two-angles-look';
 import { STEPS } from './two-angles-steps';
@@ -32,7 +32,7 @@ interface Finger {
 }
 
 /** Two angles lead to a town. Then a band shows that a degree has no fixed length. At the end, the dot can be dragged. */
-export class TwoAngles extends StepScene {
+export class TwoAngles extends EarthScene {
   protected readonly steps = STEPS;
   #place: Place = ILULISSAT;
   /** Whether the reader moves the dot, and how far the picture has changed to that, 0 to 1. */

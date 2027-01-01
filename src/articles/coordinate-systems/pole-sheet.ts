@@ -10,7 +10,7 @@ import { iceEdge } from './pole-sheet-ice';
 import { drawShadow, drawSheet, type Sheet } from './pole-sheet-paper';
 import { CAP_EDGE, FLATTEN, ICE, isTouching, nameLongitude, poseAt, sheetHalf, SWELL, turnBetween, wrapLongitude, type Pose } from './pole-sheet-pose';
 import { STEPS, TURNED } from './pole-sheet-steps';
-import { StepScene } from './step-scene';
+import { EarthScene } from './earth-scene';
 import type { EarthView, Place, Ring } from './types';
 
 const SKIN: Skin = { lit: { Greenland: 'touch' } };
@@ -58,7 +58,7 @@ function pathOnSheet(rings: readonly Ring[]): Path2D {
 }
 
 /** Lays a flat sheet on the pole and flattens the top of the Earth onto it. The markup is in PoleSheet.astro. */
-export class PoleSheet extends StepScene {
+export class PoleSheet extends EarthScene {
   protected readonly steps = STEPS;
   readonly #strip = homeStrip();
   /** The longitude at the bottom of the finished map. */
