@@ -1,0 +1,38 @@
+---
+/** Idea 5: the same solver on 104 pieces, and both puzzles on a real clock. */
+import StepControls from '../../components/StepControls.astro';
+import { aboutSpeed, RACE_SPEEDS, stepsFor, type RaceSpeed } from './big-puzzle-steps';
+import { hasPuzzle, loadPuzzle } from './puzzle-data';
+
+/** Only for the clock times. Without the file, the sentences leave them out. */
+const seconds = hasPuzzle('large') ? (await loadPuzzle('large')).seconds : undefined;
+const speeds = Object.keys(RACE_SPEEDS) as RaceSpeed[];
+const otherSentences = seconds ? speeds.flatMap((speed) => [aboutSpeed(speed, seconds, false), aboutSpeed(speed, seconds, true)]) : [];
+---
+
+<jig-big-puzzle class="block font-ui">
+  {/* The drawing is always 4 to 3. On a low screen it gets narrower instead of wider than high. */}
+  <canvas
+    class="mx-auto block aspect-4/3 w-full max-w-[calc(70svh*4/3)]"
+    role="img"
+    aria-label="104 loose puzzle pieces. Block by block they join into one puzzle, and then all shift a little until every join fits. At the end, a clock runs for the puzzles with 24 and 104 pieces. Almost the whole time goes by before the pieces come together."
+  ></canvas>
+  <StepControls steps={stepsFor(seconds)} otherSentences={otherSentences}>
+    <p class="mb-2 text-base text-ink-soft" id="jig-clock-speed">Run the clock again</p>
+    <div class="flex flex-wrap gap-2" role="group" aria-labelledby="jig-clock-speed">
+      <button class="control" type="button" data-speed="fast" aria-pressed="true">{RACE_SPEEDS.fast} times faster</button>
+      <button class="control" type="button" data-speed="real" aria-pressed="false">Real speed</button>
+      {/* Readers who prefer less motion see only the last picture, so there is nothing to pause. */}
+      <button class="control grid place-items-center motion-reduce:hidden" type="button" data-part="pause" disabled>
+        {['Pause', 'Continue'].map((words) => <span class="invisible col-start-1 row-start-1" aria-hidden="true">{words}</span>)}
+        <span class="col-start-1 row-start-1" data-text="pause">Pause</span>
+      </button>
+    </div>
+  </StepControls>
+</jig-big-puzzle>
+
+<script>
+  import { BigPuzzle } from './big-puzzle';
+
+  customElements.define('jig-big-puzzle', BigPuzzle);
+</script>

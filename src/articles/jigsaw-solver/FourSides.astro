@@ -1,0 +1,23 @@
+---
+/** Idea 1: one scanned piece becomes an outline, four corners and four sides. */
+import StepControls from '../../components/StepControls.astro';
+import { HERO, LONGEST_SENTENCES, stepsFor } from './four-sides-steps';
+---
+
+<jig-four-sides class="block font-ui">
+  <canvas
+    class="mx-auto block aspect-4/3 max-h-[70svh] w-full touch-pan-y"
+    role="img"
+    aria-label="The scan of one jigsaw piece turns black and white. A dot walks round its edge, the sharp bends light up, and four of them stay as corners. There the outline is cut into four sides: tabs, blanks and flat ones."
+  ></canvas>
+  <StepControls steps={stepsFor(HERO)} otherSentences={LONGEST_SENTENCES}>
+    <p class="text-base" id="jig-four-sides-choice">Send another piece through the same steps:</p>
+    <div class="mt-2 flex min-h-12 gap-2" role="group" aria-labelledby="jig-four-sides-choice" data-part="pieces"></div>
+  </StepControls>
+</jig-four-sides>
+
+<script>
+  import { FourSides } from './four-sides';
+
+  customElements.define('jig-four-sides', FourSides);
+</script>

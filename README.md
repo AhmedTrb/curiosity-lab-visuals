@@ -60,6 +60,14 @@ What latitude and longitude, WGS 84, UTM, Web Mercator and those EPSG numbers me
 
 The code is in [`src/articles/coordinate-systems/`](src/articles/coordinate-systems/).
 
+### How does a computer solve a jigsaw puzzle from the shape of its pieces?
+
+`/articles/jigsaw-solver/`
+
+Follow one real piece from scan to finished puzzle, without ever looking at the picture.
+
+The code is in [`src/articles/jigsaw-solver/`](src/articles/jigsaw-solver/).
+
 ### HOW?
 
 `/`

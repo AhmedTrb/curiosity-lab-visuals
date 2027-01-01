@@ -1,0 +1,36 @@
+---
+/** Idea 2: lay one side over another, and the gap that is left says whether they belong together. */
+import StepControls from '../../components/StepControls.astro';
+import { MOST, START } from './measure-gap-hand';
+import { OTHER_SENTENCES, STEPS } from './measure-gap-steps';
+---
+
+<jig-measure-gap class="block font-ui">
+  {/* On a small phone the drawing stays in view, because the controls below it need the rest of the screen. */}
+  <canvas
+    class="mx-auto block aspect-4/3 max-h-[70svh] w-full touch-pan-y bg-paper select-none [@media(max-width:480px)_and_(min-height:480px)_and_(max-height:700px)]:sticky [@media(max-width:480px)_and_(min-height:480px)_and_(max-height:700px)]:top-0 [@media(max-width:480px)_and_(min-height:480px)_and_(max-height:700px)]:z-10"
+    role="img"
+    aria-label="A blank is laid over a tab, and a magnifier follows the line between them. For the real partner almost no gap is left. For the look-alike, which is just as long, the gap is easy to see."
+  ></canvas>
+  <StepControls steps={STEPS} otherSentences={OTHER_SENTENCES}>
+    <p class="text-base" id="jig-measure-gap-choice">Your turn: choose a blank, and lay it onto the tab.</p>
+    <div class="mt-2 flex flex-wrap gap-2" role="group" aria-labelledby="jig-measure-gap-choice">
+      <button class="control px-3 sm:px-4" type="button" data-blank="partner" aria-pressed="false">Real partner</button>
+      <button class="control px-3 sm:px-4" type="button" data-blank="lookAlike" aria-pressed="false">Look-alike</button>
+      <button class="control px-3 sm:px-4" type="button" data-part="best">Best fit</button>
+    </div>
+    <div class="mt-3 grid max-w-md grid-cols-[auto_1fr] items-center gap-x-4 text-base">
+      <label for="jig-measure-gap-slide">Slide</label>
+      {/* The right place isn't in the middle, so that it has to be found. */}
+      <input class="slider" id="jig-measure-gap-slide" type="range" data-slider="slide" min={-MOST.x} max="50" step="0.5" value={START.x} />
+      <label for="jig-measure-gap-turn">Turn</label>
+      <input class="slider" id="jig-measure-gap-turn" type="range" data-slider="turn" min="-15" max={MOST.turn} step="0.5" value={START.turn} />
+    </div>
+  </StepControls>
+</jig-measure-gap>
+
+<script>
+  import { MeasureGap } from './measure-gap';
+
+  customElements.define('jig-measure-gap', MeasureGap);
+</script>

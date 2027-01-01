@@ -1,0 +1,30 @@
+---
+/** Idea 1a: from the brightness of single dots to an exact outline. */
+import StepControls from '../../components/StepControls.astro';
+import { FACTS } from './facts';
+import { aboutCutoff, HIGHEST_CUTOFF, LOWEST_CUTOFF, STEPS } from './trace-outline-steps';
+---
+
+<jigsaw-trace-outline class="block font-ui">
+  {/* The drawing is always 6 to 5. On a low screen it gets narrower instead of wider than high. */}
+  <canvas
+    class="mx-auto block aspect-6/5 w-full max-w-[calc(70svh*6/5)] touch-pan-y select-none"
+    role="img"
+    aria-label="The edge of a puzzle piece, so close that every pixel of the scan is a square with its brightness in it. A line finds its way between the bright squares and the dark ones, and then goes around the whole piece."
+  ></canvas>
+  <StepControls steps={STEPS} otherSentences={[aboutCutoff(FACTS.cutoff, 0), aboutCutoff(HIGHEST_CUTOFF, 1.8)]}>
+    <label class="block max-w-md text-base">
+      <span class="flex justify-between gap-4">
+        <span>Move the cut-off</span>
+        <span class="text-ink-soft tabular-nums" data-text="cutoff">{FACTS.cutoff}</span>
+      </span>
+      <input class="slider block" type="range" min={LOWEST_CUTOFF} max={HIGHEST_CUTOFF} step="1" value={FACTS.cutoff} />
+    </label>
+  </StepControls>
+</jigsaw-trace-outline>
+
+<script>
+  import { TraceOutline } from './trace-outline';
+
+  customElements.define('jigsaw-trace-outline', TraceOutline);
+</script>

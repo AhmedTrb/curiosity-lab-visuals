@@ -1,0 +1,328 @@
+---
+question: How does a computer solve a jigsaw puzzle from the shape of its pieces?
+summary: Follow one real piece from scan to finished puzzle, without ever looking at the picture.
+date: 2027-01-01
+topics: [Computing, Mathematics]
+---
+
+import Figure from '../../components/Figure.astro';
+import Maths from '../../components/Maths.astro';
+import BeatTheComputer from './BeatTheComputer.astro';
+import BigPuzzle from './BigPuzzle.astro';
+import CloseLoop from './CloseLoop.astro';
+import FindCorners from './FindCorners.astro';
+import FourSides from './FourSides.astro';
+import GrowPuzzle from './GrowPuzzle.astro';
+import MeasureGap from './MeasureGap.astro';
+import PickAPiece from './PickAPiece.astro';
+import TraceOutline from './TraceOutline.astro';
+
+Turn every piece of a jigsaw face down, and the picture is gone. All that's left is shapes, and a lot of them look the same. Yet a computer can finish 24 pieces in about 15 seconds. How?
+
+<Figure caption="The shapes come from real scans, drawn as plain cardboard. The layouts are random examples: the computer never tries any.">
+  <PickAPiece />
+</Figure>
+
+<Maths title="The maths: how many ways are there?">
+
+Say you know that the puzzle is 6 pieces wide and 4 high. The first piece can go in any of 24 places, the next in any of the 23 left, and so on. Multiply all of those, and you get $24!$ (say "24 factorial"). Each piece can also be turned 4 ways, and $4^{24}$ counts the turns of all 24:
+
+$$
+24! \times 4^{24} \approx 1.75 \times 10^{38}
+$$
+
+That's a 175 with 36 zeros. For 104 pieces, it's about $4 \times 10^{228}$.
+
+</Maths>
+
+## Turn a piece into four sides
+
+Your eyes do a lot of work there without telling you. A computer has to do every bit of it on purpose. Watch it take one piece apart.
+
+<Figure caption="The black and white picture is made live from a smaller scan, without the usual clean-up, so a few specks show. The wrong sets of corners are examples.">
+  <FourSides />
+</Figure>
+
+To the computer, a piece is now just four curves: flat sides, tabs, and blanks, the holes that tabs go into. From there, the plan is short:
+
+1. [Trace](#trace-the-outline) the outline of every piece, as exactly as possible.
+2. [Find its corners](#find-the-four-corners), cut there, and [name the four sides](#tab-blank-or-flat).
+3. [Lay every tab over every blank](#lay-one-side-over-another), and measure the gap.
+4. [Trust four pieces that close a loop](#dont-trust-one-good-fit), not one good fit.
+5. [Grow the loops](#grow-the-puzzle-from-loops) until one block is left.
+
+The fold-outs along the way hold the exact steps of the program behind this page, and the maths. You can skip them all and still follow.
+
+## Trace the outline
+
+How do you walk around an edge? It looks sharp until you get close. Dive in, then move the cut-off yourself.
+
+<Figure caption="The brightness numbers are real, taken after a light blur. The line is calculated live.">
+  <TraceOutline />
+</Figure>
+
+This line is called a **contour**. Like a height line on a hiking map, it joins all the places with the same value.
+
+<Maths title="Step by step: from scan to outline">
+
+1. **Keep one number per pixel:** the brightest of its red, green and blue, after a light blur, so that one noisy pixel can't bend the edge.
+2. **Choose the cut-off.** Nine out of ten cardboard pixels here are brighter than 196. Take 40% of that: 78. It never goes below 35, because anything darker is background.
+3. **Shrink the bright areas, then grow them back**, with a square of 7 by 7 pixels. Dust and hairs vanish while shrinking, so they can't grow back.
+4. **Follow each border** to [find the separate pieces](https://docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html). Drop anything that touches the scan's edge, or is smaller than 30% of the largest piece.
+5. **Draw the exact line** between the pixels, as you just saw. Brightness only decides near the border. Well inside a piece, everything counts as piece, so dark ink can't make a hole. Well outside, everything is background.
+6. **Space the points evenly**, about one pixel apart and clockwise, and smooth them.
+
+</Maths>
+
+<Maths title="The maths: where exactly does the line pass?">
+
+Two neighbouring pixels have the brightness 112 and 49, and the exact cut-off is 78.4. Call $t$ how far to go from the bright pixel towards the dark one, from 0 to 1:
+
+$$
+t = \frac{112 - 78.4}{112 - 49} = \frac{33.6}{63} \approx 0.53
+$$
+
+The top is how much brightness you have to lose to reach the cut-off. The bottom is how much you lose on the whole way. This is **linear interpolation**. Doing it on every little square of four pixels, and joining the points, is the idea behind **marching squares**.
+
+**Smoothing** then replaces each point by an average of itself and its neighbours. A neighbour $k$ steps away counts with the weight
+
+$$
+w_k = e^{-k^2 / (2\sigma^2)}
+$$
+
+$\sigma$ (say "sigma") sets how far the average reaches: here, 1.5 steps. So the next point counts 80% as much as the point itself, and one that is 5 steps away less than 1%. This is a **Gaussian** average.
+
+</Maths>
+
+## Find the four corners
+
+You saw that only four of the sharp bends are corners. But how does a computer measure a bend, and how does it choose the four?
+
+<Figure caption="Angles and scores are calculated live. The first sets are slowed down so you can see them.">
+  <FindCorners />
+</Figure>
+
+So no corner can be recognised on its own. Only the four together give themselves away.
+
+<Maths title="Step by step: finding the corners">
+
+1. **Set the arms** to 1.8% of the outline: 40 points each. Shorter arms would feel every bump, and longer ones would reach past the bend.
+2. **Measure the angle** at every point.
+3. **Keep the sharpest spots** below 140°, 16 at most, and never two within one arm, or one corner would count twice.
+4. **Score every set of four.** Higher is better, and only the order matters. A good set covers a large part of the piece, has right angles, has opposite sides of equal length, and the outline leaves each corner along its edges.
+5. **Take the winners as they are.** Each corner is simply a point of the outline, so it's exact to about a pixel. The matching later on is built to forgive that.
+
+</Maths>
+
+<Maths title="The maths: how do you score four corners?">
+
+**First, the angle.** The two arms are arrows from the point where you stand. Call them $a$ and $b$. For one corner of our piece, $a$ goes 2.6 across and 39.5 down, and $b$ goes 36.8 across and 14.0 up, so its second number is −14.0. $\theta$ (say "theta") is the angle between them:
+
+$$
+\begin{aligned}
+\cos\theta &= \frac{a_x b_x + a_y b_y}{|a|\,|b|} \\
+&= \frac{2.6 \times 36.8 - 39.5 \times 14.0}{39.6 \times 39.4} \\
+&\approx -0.29
+\end{aligned}
+$$
+
+The top is positive when the arrows point the same way, and negative when they point apart. $|a|$ and $|b|$ are the lengths of the arrows, and dividing by them leaves only the direction. A cosine of −0.29 means 107°. Where the outline bends inwards, the angle is counted the long way round, so it's above 180° and never a candidate.
+
+**Then, the score:**
+
+$$
+\begin{aligned}
+\text{score} = {} & 0.5 \cdot \text{area} - 2 \cdot \text{skew} \\
+& - \text{mismatch} - 4 \cdot \text{off}
+\end{aligned}
+$$
+
+- **Area** is the area between the four points, as a share of the whole piece.
+- **Skew** is 0 when all angles are right angles.
+- **Mismatch** is 0 when opposite sides have equal lengths.
+- **Off** is 0 when the outline leaves every corner along an edge of the set. It counts most.
+
+| | Winner | Runner-up |
+| --- | --- | --- |
+| Area | 1.019 | 0.365 |
+| Skew | 0.006 | 0.060 |
+| Mismatch | 0.001 | 0.058 |
+| Off | 0.010 | 0.037 |
+| **Score** | **0.46** | **−0.14** |
+
+The winner covers slightly more than the whole piece, because this piece loses more to its two blanks than it gains from its one tab.
+
+</Maths>
+
+## Tab, blank or flat?
+
+Cut the outline at the four corners, and you have four curves. Which ones are tabs?
+
+The obvious rule is to draw a straight line from corner to corner, and see on which side of it most of the curve lies. In this puzzle, that's wrong for about a third of the tabs and blanks. Beside a tab, the edge often swings gently the other way, and those gentle parts can be longer than the tab itself.
+
+So the computer looks at a single point: the one **farthest from the line**. If even that one is closer than 10% of the line's length, the side is flat. Otherwise, outwards means tab and inwards means blank. The tab you saw reaches out 35%, so it's not a close call.
+
+Last, every side gets 128 evenly spaced points. Now any two sides can be compared point by point.
+
+## Lay one side over another
+
+Four curves per piece, and every tab wants its blank. Can't you just measure how long each side is? This puzzle has 38 joins with two sides each, so there are 76 sides to check. When the scene is over, try the look-alike yourself.
+
+<Figure caption="The sliding is ours: the computer calculates the best turn directly. The final gaps are its real scores.">
+  <MeasureGap />
+</Figure>
+
+The **gap** is roughly the average distance between the two curves, in pixels. All pieces are first resized by the same amount, so that a typical side is 230 pixels from corner to corner. This one is a bit shorter: 196. If 230 pixels were 2 centimetres, the real partner's gap would be about 0.02 millimetres.
+
+<Maths title="Step by step: measuring every gap">
+
+1. **Trim the outlines.** Scans make pieces look slightly too big, so tabs get too fat and blanks too narrow. The computer tries five trims, from nothing to 2 pixels, and keeps the one where tabs fit blanks best: here, half a pixel.
+2. **Pair every tab with every blank** of another piece. Flat sides stay out. That makes 1,394 pairs.
+3. **Overlay quickly.** A blank runs the other way round its piece, so its last point belongs on the tab's first. One formula then gives the best turn and shift. Pairs that are still 16 pixels off or more are dropped, and 658 are left.
+4. **Fit carefully**, for six rounds, the last of which only measures. In each one, every second point of the blank looks for the nearest place on the tab. Then the whole blank turns and shifts a tiny bit to get closer. Sliding along the curve costs nothing, points near the corners are left out, and points that are far off count less. This is **ICP**, short for iterative closest point.
+5. **Boil it down to one number**, the gap.
+
+Is the careful fit worth it? The quick overlay already finds every partner in this puzzle. But with the 104 pieces you'll meet below, it picks a wrong one for 3 of 374 sides, and the careful fit for none.
+
+</Maths>
+
+<Maths title="The maths: the best turn, without trying any">
+
+Put the middle of both curves on the same spot, so that only the turn is left to find. Now write each point as one **complex number**, $x + iy$: its place across and its place down, packed together. Turning a curve is then just a multiplication.
+
+Call the points of the tab $a$ and those of the blank $b$. A line over something means "average over all points", and $a^*$ (say "a star") is $a$ with its second number flipped. At the best turn, this is left:
+
+$$
+\text{RMS}^2 = \overline{|a|^2} + \overline{|b|^2} - 2\,\left|\overline{a^* b}\right|
+$$
+
+The first two parts say how big the curves are. The last one says how well they agree, whichever way the blank was turned. For the real partner:
+
+$$
+\begin{aligned}
+\text{RMS}^2 &= 3033.95 + 3021.12 \\
+&\quad - 2 \times 3027.30 \\
+&= 0.47
+\end{aligned}
+$$
+
+The root of that is 0.68 pixels. **RMS** means root mean square: an average in which large distances count more. The look-alike gets 2.24.
+
+**The careful fit** then lets points slide along the curve, because only the distance across it matters. It ends with a mix of two averages:
+
+$$
+\text{error} = 0.5 \cdot \text{RMS} + 0.625 \cdot \text{mean}
+$$
+
+The RMS notices a bad spot, and the plain mean keeps it from taking over. That gives 0.28 for the real partner and 1.42 for the look-alike. Last, the corners get a small say. $c$ is how far they miss each other, compared with how far true partners usually do, squared and averaged:
+
+$$
+\text{gap} = \sqrt{\text{error}^2 + 0.25^2 \cdot c}
+$$
+
+The look-alike goes up to 1.48, and the real partner stays at 0.28.
+
+</Maths>
+
+## Don't trust one good fit
+
+So just take the smallest gap each time? On these clean scans, that would work. But not every scan is clean.
+
+<Figure caption="We added the wobble: 1.5 pixels, on scans that are really clean. 8 of 76 comes from one random wobble. The walk is our slow motion.">
+  <CloseLoop />
+</Figure>
+
+That ring is a **loop**, and [it works for square picture puzzles too](https://faculty.cc.gatech.edu/~hays/papers/puzzle_eccv14.pdf). A wrong piece can fool one neighbour. Fooling three in a row, and then landing exactly on the start, is much harder.
+
+But not impossible. With this wobble, the computer made only 25 of the 38 joins, all of them right. On a bigger puzzle with the same wobble, 4 wrong joins slipped through. A closed loop is strong evidence, not proof.
+
+So each of its gaps must also look more like a true pair than like a random one. And what does a true pair look like? Nobody tells the computer. It learns that from its own strictest loops.
+
+<Maths title="Step by step: finding loops to trust">
+
+1. **Keep the 4 best partners** of each side, and only those where both sides chose each other.
+2. **Walk around a point:** cross to the partner, step to that piece's next side, and cross again. Back at the first side after four different pieces? Then the loop is closed.
+3. **Learn what a true gap looks like.** For this, only loops count in which both sides are among each other's 3 best.
+4. **Turn every gap into evidence:** above 0 if it looks like a true pair, below 0 if it looks like a random one.
+5. **Check each loop.** All four gaps must speak for it, and together they must be convincing.
+6. **Check its rivals.** If another loop claims one of its sides for a different partner and is nearly as good or better, this loop has to wait.
+
+</Maths>
+
+<Maths title="The maths: how sure is sure enough?">
+
+The small puzzle has 52 closed loops among its best partners, but only 15 are true: one for each point where four pieces meet. So each gap is turned into **evidence**:
+
+$$
+\text{evidence} = \ln \frac{P(\text{gap if true})}{P(\text{gap if random})}
+$$
+
+$P$ means "how likely". If a gap is equally likely for both kinds of pair, the evidence is $\ln 1 = 0$. The better it fits a true pair, the higher it goes. $\ln$, the natural logarithm, lets you add evidence up instead of multiplying chances.
+
+Pieces cut to the same shape count as one shape with two owners, so that they don't look like rivals.
+
+No join in a loop may be below 0, and the four must add up to at least 6. Since $e^6 \approx 400$, such gaps are about 400 times likelier for true pairs than for random ones. A rival counts as close if it's less than 2 behind: $e^2$, or about 7 times.
+
+</Maths>
+
+## Grow the puzzle from loops
+
+Would you start with a corner piece? The computer doesn't care. It starts wherever it's most certain.
+
+<Figure caption="The order and the joins are real. The pile, the paths and the space between blocks are ours.">
+  <GrowPuzzle />
+</Figure>
+
+The tempting way is to keep adding whichever piece looks best. But one mistake pushes everything after it out of place. And mistakes pile up: [even if 99% of matches are right](https://faculty.cc.gatech.edu/~hays/papers/puzzle_eccv14.pdf), the chance of getting all 431 links of a 432-piece puzzle right is about 1%.
+
+So the loops do nearly all the work. In this puzzle, they made all 23 merges.
+
+It never takes a join back. A method that always takes the best next step is called **greedy**. It's fast, but a wrong join would stay. That's why the checks are so strict, and why the computer leaves pieces apart when it isn't sure.
+
+<Maths title="Step by step: from loops to one block">
+
+1. **Place the loops, strongest first.** Loops that share a piece become one larger block.
+2. **Refuse the impossible:** two pieces on the same place, a tab against a tab, or anything against a flat side. Also refuse a join if any two sides that would touch clearly don't fit.
+3. **Then join whole blocks.** For what the loops left over, try every way to push two blocks together, using the 8 best partners of each side. At least two pairs of sides must touch, and the best way must be clearly ahead of every rival. With 104 pieces, the loops made 102 of the 103 merges, and this step made the last one.
+4. **Then allow single joins**, if the two sides are each other's best, with a gap below 2 pixels and below 80% of the next best on both sides. Neither puzzle needed this.
+5. **Place all pieces together**, so that no small error travels down the line.
+
+</Maths>
+
+<Maths title="The maths: place everything at once">
+
+Each piece $i$ gets a turn $R_i$ and a shift $s_i$. Take a point $p$ on one side of a join, and its partner $q$ on the other. After moving, they should lie on the same spot, so make this as small as possible:
+
+$$
+\sum_{\text{joins}} \sum_{\text{points}} \left| (R_i\, p + s_i) - (R_j\, q + s_j) \right|^2
+$$
+
+$\sum$ (say "sum") means "add up". Inside the bars is what's left of the gap between two points, and squaring makes large gaps hurt most. This is called **least squares**, and one calculation finds all the turns and shifts. It may also stretch a piece a tiny bit, so each turn is then made a pure turn, and the shifts are calculated once more.
+
+In a puzzle of 104 pieces, placing them one after another leaves the two worst corners 19 pixels apart. Placing them together leaves 6.
+
+</Maths>
+
+## Now with 104 pieces
+
+More pieces, more look-alikes, and far more ways to go wrong. What do you think will take the longest?
+
+<Figure caption="The lines between pieces only illustrate the pairs. Errors are drawn 6 times bigger, and the computer never places pieces one by one first. Times are from one run on one computer.">
+  <BigPuzzle />
+</Figure>
+
+Comparing sides takes about three quarters of the time, and finding the outlines most of the rest. Trimming is the slowest part, because each of the five trims compares everything again.
+
+## Your turn
+
+You've seen all its tricks. Can you beat it?
+
+<Figure caption="These sides were chosen because their best candidates are close. The computer picks the smallest gap.">
+  <BeatTheComputer />
+</Figure>
+
+So how does it do it? It turns each piece into four curves, lays them over each other to measure the gap, and hardly trusts a match until four pieces close a loop. For you, seeing the shapes is easy and the puzzling is hard. For the computer it's the other way round.
+
+And it had it easy: flat scans on black, and no piece missing. With rough outlines, it got stuck partway. Crooked phone photos, lost pieces, or pieces without four clear sides would need more than this.
+
+*The scans of both puzzles come from [PuzzleSolver](https://github.com/kellinwood/PuzzleSolver) by kellinwood.*

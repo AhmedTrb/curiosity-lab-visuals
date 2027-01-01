@@ -1,0 +1,41 @@
+---
+/** "Your turn": a side of the big puzzle and its four best candidates. The reader picks one, and so does the computer. */
+import StepControls from '../../components/StepControls.astro';
+import { OTHER_SENTENCES, STEPS } from './beat-the-computer-steps';
+
+/** Everything the second button can say. All of it takes its room, so that the button keeps its size. */
+const anotherWords = ['Another side', 'New game'];
+---
+
+{/* The game waits for the reader, so there is nothing to play or pause, and the score counts instead of the steps. */}
+<jig-beat-the-computer class="block font-ui [&_[data-part=play]]:hidden [&_[data-text=count]]:hidden">
+  <canvas
+    class="mx-auto block aspect-4/3 max-h-[75svh] w-full touch-pan-y"
+    role="img"
+    aria-label="One amber piece, and four candidates A to D for one of its sides. After the reader's pick, the candidates slide over, and a magnifier shows the gap. At the end, the whole puzzle of 104 pieces appears around the pair."
+  ></canvas>
+  {/* Right under the drawing, and ready from the start. */}
+  <div class="mt-3 max-w-2xl">
+    <div class="flex gap-2" role="group" aria-label="Which one fits?">
+      {['A', 'B', 'C', 'D'].map((letter) => (
+        <button class="control min-w-11 flex-1 px-0" type="button" data-choice={letter} aria-label={`Pick ${letter}`} aria-pressed="false">
+          {letter}
+        </button>
+      ))}
+    </div>
+    <div class="mt-2 flex items-center justify-between gap-2 max-[420px]:flex-wrap">
+      <button class="control grid place-items-center px-2 whitespace-nowrap sm:px-4" type="button" data-part="another" disabled>
+        {anotherWords.map((words) => <span class="invisible col-start-1 row-start-1" aria-hidden="true">{words}</span>)}
+        <span class="col-start-1 row-start-1" data-text="another">Another side</span>
+      </button>
+      <p class="text-base max-[420px]:basis-full text-ink-soft tabular-nums" data-text="score">&nbsp;</p>
+    </div>
+  </div>
+  <StepControls steps={STEPS} otherSentences={OTHER_SENTENCES} />
+</jig-beat-the-computer>
+
+<script>
+  import { BeatTheComputer } from './beat-the-computer';
+
+  customElements.define('jig-beat-the-computer', BeatTheComputer);
+</script>

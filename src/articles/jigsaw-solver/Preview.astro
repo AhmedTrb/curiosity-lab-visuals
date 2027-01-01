@@ -1,0 +1,18 @@
+---
+/** The scene beside this question on the home page. Without the scans there is none, and the question stands alone. */
+import { hasPuzzle } from './puzzle-data';
+---
+
+{
+  hasPuzzle('preview') && (
+    <jig-preview class="block font-ui">
+      <canvas class="block aspect-4/3 w-full" aria-hidden="true" />
+    </jig-preview>
+  )
+}
+
+<script>
+  import { JigsawPreview } from './preview';
+
+  customElements.define('jig-preview', JigsawPreview);
+</script>

@@ -1,0 +1,29 @@
+---
+/** The opening: 24 pieces face down, far too many ways to lay them out, and four candidates to try on one tab. */
+import StepControls from '../../components/StepControls.astro';
+import { LONGEST_REMARKS, STEPS } from './pick-a-piece-steps';
+---
+
+<jig-pick-a-piece class="block font-ui">
+  <canvas
+    class="mx-auto block aspect-4/3 max-h-[75svh] w-full touch-pan-y"
+    role="img"
+    aria-label="Plain cardboard pieces. At the end, one piece with a tab stands beside four others, A to D. Each has a blank that looks almost the same. The one that is chosen slides over, and a magnifier shows the gap."
+  ></canvas>
+  <StepControls steps={STEPS} otherSentences={LONGEST_REMARKS}>
+    <div class="flex items-center gap-2" role="group" aria-label="Lay a piece onto the tab">
+      <span class="mr-1 text-base text-ink-soft" aria-hidden="true">Try</span>
+      {['A', 'B', 'C', 'D'].map((letter) => (
+        <button class="control min-w-12 flex-1 px-0 sm:max-w-20" type="button" data-choice={letter} aria-label={`Try ${letter}`} aria-pressed="false">
+          {letter}
+        </button>
+      ))}
+    </div>
+  </StepControls>
+</jig-pick-a-piece>
+
+<script>
+  import { PickAPiece } from './pick-a-piece';
+
+  customElements.define('jig-pick-a-piece', PickAPiece);
+</script>

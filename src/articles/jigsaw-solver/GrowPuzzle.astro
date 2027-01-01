@@ -1,0 +1,27 @@
+---
+/** Idea 4: the 24 pieces grow into a puzzle, loop by loop, in the solver's own order. */
+import StepControls from '../../components/StepControls.astro';
+import { FACTS } from './facts';
+import { LONGEST_MERGE, STEPS } from './grow-puzzle-steps';
+---
+
+<jig-grow-puzzle class="block font-ui">
+  {/* The drawing is always 4 to 3. On a low screen it gets narrower instead of wider than high. */}
+  <canvas
+    class="mx-auto block aspect-4/3 w-full max-w-[calc(70svh*4/3)]"
+    role="img"
+    aria-label="Loose puzzle pieces come together around one amber piece, four at a time. Blocks grow and join until the puzzle is finished. Then the handwritten numbers on the pieces appear, in order."
+  ></canvas>
+  <StepControls steps={STEPS} otherSentences={[LONGEST_MERGE]}>
+    <label class="block text-base text-ink-soft">
+      Go through all {FACTS.smallMerges} merges yourself, now with the numbers showing
+      <input class="slider block touch-pan-y" type="range" min="0" max={FACTS.smallMerges} step="1" value={FACTS.smallMerges} data-part="merges" />
+    </label>
+  </StepControls>
+</jig-grow-puzzle>
+
+<script>
+  import { GrowPuzzle } from './grow-puzzle';
+
+  customElements.define('jig-grow-puzzle', GrowPuzzle);
+</script>

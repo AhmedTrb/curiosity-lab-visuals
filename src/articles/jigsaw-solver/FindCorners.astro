@@ -1,0 +1,28 @@
+---
+/** Idea 1b: from the outline to its four corners. */
+import StepControls from '../../components/StepControls.astro';
+import { FACTS } from './facts';
+import { STEPS } from './find-corners-steps';
+import { aboutAngle } from './find-corners-walk';
+---
+
+<jigsaw-find-corners class="block font-ui">
+  {/* The drawing is always 6 to 5. On a low screen it gets narrower instead of wider than high. */}
+  <canvas
+    class="mx-auto block aspect-6/5 w-full max-w-[calc(70svh*6/5)] touch-pan-y select-none"
+    role="img"
+    aria-label="The outline of a puzzle piece. A point walks around it and measures the angle between two arms. Ten sharp bends stay. Every four of them are joined and get a score, and the four corners win."
+  ></canvas>
+  <StepControls steps={STEPS} otherSentences={[100, 150, 180, 230].map(aboutAngle)}>
+    <label class="block max-w-md text-base">
+      Move the point along the outline
+      <input class="slider block" type="range" min="0" max={FACTS.outlinePoints - 1} step="1" value="0" />
+    </label>
+  </StepControls>
+</jigsaw-find-corners>
+
+<script>
+  import { FindCorners } from './find-corners';
+
+  customElements.define('jigsaw-find-corners', FindCorners);
+</script>

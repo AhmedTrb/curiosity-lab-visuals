@@ -1,0 +1,26 @@
+---
+/** Idea 3: one good fit can fool you, and a ring of four pieces shows the mistake. */
+import StepControls from '../../components/StepControls.astro';
+import { CHOSEN, STEPS } from './close-loop-steps';
+---
+
+<jig-close-loop class="block font-ui">
+  <canvas
+    class="mx-auto block aspect-4/3 max-h-[70svh] w-full touch-pan-y"
+    role="img"
+    aria-label="Four jigsaw pieces are laid round one corner. With the look-alike, the fourth piece meets the first with a blank against a blank. With the real partner, all four fit and the ring closes."
+  ></canvas>
+  <StepControls steps={STEPS} otherSentences={Object.values(CHOSEN)}>
+    <p class="text-base" id="jig-close-loop-choice">Your turn: put the wobble back, and choose the first piece to add.</p>
+    <div class="mt-2 flex flex-wrap gap-2" role="group" aria-labelledby="jig-close-loop-choice">
+      <button class="control" type="button" data-choice="lookAlike" aria-pressed="false">Look-alike</button>
+      <button class="control" type="button" data-choice="partner" aria-pressed="false">Real partner</button>
+    </div>
+  </StepControls>
+</jig-close-loop>
+
+<script>
+  import { CloseLoop } from './close-loop';
+
+  customElements.define('jig-close-loop', CloseLoop);
+</script>
